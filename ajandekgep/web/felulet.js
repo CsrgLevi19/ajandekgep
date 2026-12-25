@@ -22,11 +22,22 @@ function paletta() {
   $('paletta').innerHTML = SZINEK.slice(0, 10).concat([[egyeni, 'Saját szín']]).map(([c, n]) => `<button type="button" data-c="${c}" title="${n}" aria-label="${n}" aria-pressed="${ecset === c}" style="background:${c}"></button>`).join('') + `<label title="Saját szín kiválasztása">+<input type="color" id="egyeni" value="${egyeni}" aria-label="Saját szín kiválasztása"></label>`;
   $('szinpad').classList.toggle('ecset', !!ecset);
 }
-const TIPUSE = [...CS, 'jel', 'mod', 'kar', 'alak', 'perem', 'stil', 'felirat', 's2', 's3'];
+const TIPUSE = [...CS, 'jel', 'mod', 'kar', 'alak', 'perem', 'stil', 'felirat', 's2', 's3', 'v1', 'v2'];
 const alapok = id => { const t = Mag.termek(id); return {...t.alap, s2: t.mezok[1]?.[1] || '', s3: t.mezok[2]?.[1] || ''}; };
 const beallitas = id => ({...alapok(id), ...sajat[id]});
 function megjegyez() { const o = {szin: sajat[most]?.szin || {}, all: sajat[most]?.all || ''}; for (const k of TIPUSE) o[k] = $(k) ? (CS.includes(k) ? +$(k).value : $(k).value) : ertek(k); sajat[most] = o; }
-function betolt(id) { most = id; const o = beallitas(id); for (const k of TIPUSE) if ($(k)) $(k).value = o[k]; else for (const e of urlap.elements[k]) e.checked = e.value === o[k]; csoportra(Mag.termek(id).csoport); }
+// Az ajándék saját választói (pl. sapka, tárgy) és kész összeállításai
+function valasztok(T) {
+  $('d-valasztok').hidden = !T.valasztok; $('d-alkalom').hidden = !T.alkalmak;
+  [1, 2].forEach(i => { const q = T.valasztok?.[i - 1]; $('d-v' + i).hidden = !q; $('c-v' + i).textContent = q?.nev || ''; $('v' + i).innerHTML = (q?.ertekek || []).map(([e, n]) => `<option value="${jelol(e)}">${jelol(n)}</option>`).join(''); });
+  $('alkalmak').innerHTML = (T.alkalmak || []).map(([n], i) => `<button type="button" data-alkalom="${i}">${jelol(n)}</button>`).join('');
+}
+$('alkalmak').onclick = e => {
+  const g = e.target.closest('[data-alkalom]'), q = g && Mag.termek(most).alkalmak?.[+g.dataset.alkalom]; if (!q) return;
+  megjegyez(); multSzin.push([most, JSON.stringify(sajat[most].szin)]); $('vissza').disabled = false;
+  Object.assign(sajat[most], q[1], {szin: {...q[2]}}); betolt(most); frissit();
+};
+function betolt(id) { most = id; const o = beallitas(id); valasztok(Mag.termek(id)); for (const k of TIPUSE) if ($(k)) $(k).value = o[k]; else for (const e of urlap.elements[k]) e.checked = e.value === o[k]; csoportra(Mag.termek(id).csoport); }
 function csoportra(cs) { for (const e of urlap.elements.csop) e.checked = e.value === cs; for (const t of Mag.TERMEK) $('f-' + t.id).parentElement.hidden = t.csoport !== cs; const van = Mag.CSOPORT.sajat.length; $('ures').hidden = cs !== 'sajat' || van > 0; const T = Mag.termek(most); $('d-kezel').hidden = !(T.modell || T.csomag) || T.csoport !== cs; }
 
 const ertek = n => urlap.elements[n].value;
@@ -180,6 +191,7 @@ function frissit() {
   $('d-meret').hidden = !T.alak; $('d-magas').hidden = !!T.alak; $('d-szegely').hidden = !!T.alak || st;
   $('c-betuV').textContent = b.mod === 'mely' ? 'Bemélyedés mélysége' : 'Betű kiemelkedése';
   for (const i of CS) $('o-' + i).textContent = i === 'forg' ? b[i] + '°' : i === 'valt' ? b[i] : i === 'px' || i === 'py' ? b[i] + '%' : mm(b[i]);
+  $('d-valasztok').hidden = !T.valasztok; $('d-alkalom').hidden = !T.alkalmak;
   if (T.ter) {                              // térbeli ajándék: csak a hozzá tartozó beállítások látszanak
     for (const i of ['kar', 'lyuk', 'sarok', 'perem', 'hely', 'mod', 'betuV', 'szegely']) $('d-' + i).hidden = true;
     for (const i of ['meret', 'magas', 'talpV']) $('d-' + i).hidden = !T.csuszkak[i];

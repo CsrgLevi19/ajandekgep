@@ -26,6 +26,8 @@ Ajandekgep.sablon({id: 'ora', nev: 'Falióra névvel', csoport: 'otthon', mezok:
 
 `id` (egyedi), `nev`, `csoport` (kulcs, otthon, unnep, figura, ter), `mezok` (legfeljebb 3: `[felirat, alapérték]`), `csuszkak` (meret, hossz, magas, talpV, valt → felirat), `van` (font, jel, alak), `stilek` (legfeljebb 3 név, értéke `b.stil`: a, b, c), `alap` (kezdőértékek), `szinek` (rész neve → szín vagy színlista), `tipp`, `ikon` (SVG szöveg).
 
+Saját választók (1.0.1-től): `valasztok: [{nev, ertekek: [[érték, felirat], …]}, …]` (legfeljebb 2, értékük `b.v1`, `b.v2`), és `alkalmak: [[felirat, {v1, v2, s2, jel, …}, {rész: szín}], …]` egy kattintásos összeállítások. Példa: a `pingvin` a `mag.js`-ben.
+
 ## Az építő függvény: `(m, b, e) => e.kesz3d(név, talp, felső, {hianyzik, kamera})`
 
 `m`: a mezők szövege. `b`: beállítások. `e`: eszközök, mm-ben, z a magasság.

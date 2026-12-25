@@ -150,7 +150,7 @@ const Mag = (() => {
     {id: 'torta', nev: 'Tortadísz', palca: [2, 65], mezok: [['Név'], ['Felső sor', 'Boldog szülinapot'], ['Alsó sor', '10']], rend: [[1, .42], [0, 1], [2, .9]], alap: {magas: 24, talpV: 2, betuV: 1.2, szegely: 2.5, jel: 'sziv', kar: 'nincs'}, tipp: 'A pálcákat tekerd be fóliával: a nyomtatott műanyag nem élelmiszer-biztos.'},
     {id: 'virag', nev: 'Virágkaró', palca: [1, 90], mezok: [['Név vagy növény'], ['Második sor', '']], rend: [[0, 1], [1, .5]], alap: {magas: 16, talpV: 3, betuV: 1.2, szegely: 3, jel: 'virag', kar: 'nincs'}, tipp: 'Kültérre PETG-ből nyomtasd.'}
   ];
-  const CSOPORT = {kulcs: ['kontur', 'bileta', 'rendszam', 'busz', 'mez', 'haz', 'puzzle', 'csont', 'macska'], otthon: ['tabla', 'ajto', 'hazszam', 'magnes', 'alatet', 'konyv', 'virag'], unnep: ['parsziv', 'baba', 'disz', 'erem', 'torta'], figura: ['vonat', 'auto', 'allat', 'kastely', 'gomba', 'rozsa', 'kaktusz', 'szulinap', 'raketa', 'maci', 'hernyo'], ter: ['kupa', 'suti', 'tarto', 'labirintus', 'kettos', 'lufi', 'giro', 'litofan', 'hang', 'vaza', 'mecses', 'szalveta', 'doboz', 'kapszula', 'persely'], sajat: []};
+  const CSOPORT = {kulcs: ['kontur', 'bileta', 'rendszam', 'busz', 'mez', 'haz', 'puzzle', 'csont', 'macska'], otthon: ['tabla', 'ajto', 'hazszam', 'magnes', 'alatet', 'konyv', 'virag'], unnep: ['parsziv', 'baba', 'disz', 'erem', 'torta'], figura: ['pingvin', 'vonat', 'auto', 'allat', 'kastely', 'gomba', 'rozsa', 'kaktusz', 'szulinap', 'raketa', 'maci', 'hernyo'], ter: ['kupa', 'suti', 'tarto', 'labirintus', 'kettos', 'lufi', 'giro', 'litofan', 'hang', 'vaza', 'mecses', 'szalveta', 'doboz', 'kapszula', 'persely'], sajat: []};
   TERMEK.push(
     {id: 'busz', nev: 'Kisbusz kulcstartó', alak: 'busz', mezok: [['Név']], alap: {meret: 75, talpV: 2.6, betuV: 1.2, jel: '', kar: 'felul', perem: 'nincs'}},
     {id: 'mez', nev: 'Focimez', alak: 'mez', mezok: [['Név'], ['Mezszám', '10']], rend: [[0, .55], [1, 1.5]], alap: {meret: 60, talpV: 2.4, betuV: 1.2, jel: '', kar: 'felul'}},
@@ -182,6 +182,15 @@ const Mag = (() => {
     {id: 'szulinap', nev: 'Szülinapi torta', ter: true, mezok: [['Név'], ['Életkor', '7']], csuszkak: {meret: 'Átmérő', hossz: 'Magasság'}, van: ['font', 'jel'], alap: {meret: 90, hossz: 60, jel: 'sziv'}, szinek: {'Alsó emelet': '#f3d9b1', 'Felső emelet': '#f3d9b1', 'Máz': '#e85d9e', 'Gyertyák': '#5b8def', 'Számgyertya': '#5b8def', 'Lángok': '#f4a024', 'Felirat': '#7a3fb0', 'Jel': '#d11f3a'}, tipp: 'Tizenkét évig annyi gyertya van rajta, ahány éves az ünnepelt, fölötte számgyertya. Dísz: ne gyújtsd meg.'},
     {id: 'raketa', nev: 'Névre szóló rakéta', ter: true, mezok: [['Név']], csuszkak: {meret: 'Törzs átmérője', hossz: 'Magasság'}, van: ['font'], alap: {meret: 44, hossz: 130, jel: ''}, szinek: {'Törzs': '#f2f2f2', 'Orrkúp': '#d11f3a', 'Uszonyok': '#d11f3a', 'Hajtómű': '#6b7280', 'Ablakkeret': '#6b7280', 'Ablak': '#5b8def', 'Felirat': '#1f3a8a'}, tipp: 'Az uszonyain áll, támasz nélkül nyomtatható.'},
     {id: 'maci', nev: 'Maci szívvel', ter: true, mezok: [['Név a talapzaton']], csuszkak: {hossz: 'Magasság'}, van: ['font', 'jel'], alap: {hossz: 90, jel: ''}, szinek: {'Talapzat': '#e85d9e', 'Test': '#9a6a42', 'Fej': '#9a6a42', 'Fülek': '#9a6a42', 'Kezek': '#9a6a42', 'Lábak': '#9a6a42', 'Talpak': '#e0c097', 'Pocak': '#e0c097', 'Pofa': '#e0c097', 'Orr': '#2b2b2b', 'Szemek': '#2b2b2b', 'Szív': '#d11f3a', 'Felirat': '#ffffff', 'Jel': '#ffffff'}, tipp: 'Fa támasszal nyomtasd. Az apró szemek és az orr miatt kisgyereknek ne add.'},
+    {id: 'pingvin', nev: 'Pingvin minden alkalomra', ter: true, mezok: [['Név a talapzaton'], ['Tábla szövege vagy szám', 'Boldog karácsonyt!']], csuszkak: {hossz: 'Magasság sapka nélkül'}, van: ['font', 'jel'], alap: {hossz: 80, jel: 'csillag', v1: 'mikulas', v2: 'ajandek'},
+      valasztok: [{nev: 'Mi legyen a fején?', ertekek: [['', 'Semmi'], ['mikulas', 'Mikulássapka'], ['kotott', 'Kötött sapka'], ['parti', 'Partikalap'], ['ballagas', 'Ballagási kalap'], ['korona', 'Korona'], ['masni', 'Masni']]}, {nev: 'Mi legyen a kezében?', ertekek: [['', 'Semmi'], ['ajandek', 'Ajándékdoboz'], ['sziv', 'Szív'], ['virag', 'Virágcsokor'], ['labda', 'Focilabda'], ['tabla', 'Tábla felirattal'], ['szam', 'Szám']]}],
+      alkalmak: [['Karácsony', {v1: 'mikulas', v2: 'ajandek', jel: 'csillag'}, '#d11f3a'], ['Szülinap', {v1: 'parti', v2: 'szam', s2: '7', jel: 'csillag'}, '#2f6fde'], ['Valentin', {v1: 'masni', v2: 'sziv', jel: 'sziv'}, '#d11f3a'],
+        ['Anyák napja', {v1: 'masni', v2: 'virag', jel: 'virag'}, '#e85d9e'], ['Ballagás', {v1: 'ballagas', v2: 'tabla', s2: 'Sikerült!', jel: 'csillag'}, '#2f6fde'], ['Focis', {v1: 'kotott', v2: 'labda', jel: 'csillag'}, '#2e9e4f'],
+        ['A legjobb', {v1: 'korona', v2: 'tabla', s2: 'A világ legjobb apukája', jel: 'korona'}, '#7a3fb0']]
+        .map(([n, q, c]) => [n, q, Object.fromEntries(['Talapzat', 'Sál', 'Sapka', 'Masni', 'Ajándékdoboz', 'Szív', 'Levelek', 'Szám', 'Masnicsomó', 'Drágakövek'].map(r => [r, c]))]),
+      // összeállításonként négy szín: egy AMS-be belefér
+      szinek: {'Talapzat': '#d11f3a', 'Test': '#26303f', 'Szárnyak': '#26303f', 'Has': '#ffffff', 'Arc': '#ffffff', 'Szemek': '#26303f', 'Csillogás': '#ffffff', 'Pír': '#f49a1f', 'Csőr': '#f49a1f', 'Lábak': '#f49a1f', 'Sál': '#d11f3a', 'Sapka': '#d11f3a', 'Sapkaszegély': '#ffffff', 'Sapkacsíkok': '#ffffff', 'Bojt': '#ffffff', 'Korona': '#f49a1f', 'Drágakövek': '#d11f3a', 'Masni': '#d11f3a', 'Masnicsomó': '#d11f3a', 'Ajándékdoboz': '#d11f3a', 'Szalag': '#ffffff', 'Szív': '#d11f3a', 'Csokorpapír': '#ffffff', 'Levelek': '#d11f3a', 'Virágok': ['#f49a1f', '#ffffff'], 'Virágközép': '#26303f', 'Labda': '#ffffff', 'Labdafoltok': '#26303f', 'Tábla': '#ffffff', 'Tábla szövege': '#26303f', 'Szám': '#d11f3a', 'Felirat': '#ffffff', 'Jel': '#ffffff'},
+      tipp: 'Válassz alkalmat, aztán cserélgesd a sapkát és a tárgyat. Fa támasszal nyomtasd. Az apró részek miatt három év alatti gyereknek ne add.'},
     {id: 'vonat', nev: 'Névvonat', ter: true, mezok: [['Név']], csuszkak: {meret: 'Egy kocsi hossza'}, van: ['font'], alap: {meret: 32}, szinek: {'Mozdony': '#d11f3a', 'Kazán': '#2f6fde', 'Kocsik': ['#2f6fde', '#2e9e4f', '#f4802a', '#d11f3a', '#7a3fb0'], 'Kerekek': '#232323', 'Kerékagyak': '#f4c430', 'Lámpa': '#f4c430', 'Tető': '#232323', 'Ablakok': '#bfe3f5', 'Kémény': '#232323', 'Harang': '#f4c430', 'Betűk': ['#f4c430', '#ffffff', '#f4c430', '#ffffff']}, tipp: 'Mozdony és betűnként egy kocsi, puzzle-csappal kapcsolódnak össze. Külön darabokban nyomtatódik, támasz nélkül. Három év alatti gyereknek ne add.'},
     {id: 'auto', nev: 'Autó névvel az ajtón', ter: true, mezok: [['Név']], stilek: ['Városi', 'Sport'], csuszkak: {meret: 'Hossz'}, van: ['font', 'jel'], alap: {meret: 110, jel: '', stil: 'a'}, szinek: {'Karosszéria': '#d11f3a', 'Ablakok': '#2b3440', 'Kerekek': '#232323', 'Felnik': '#c9ced6', 'Lámpák': '#fff3b0', 'Hátsó lámpák': '#8f1020', 'Rendszám': '#ffffff', 'Légterelő': '#232323', 'Felirat': '#ffffff', 'Jel': '#ffffff'}, stilSzin: {b: {'Karosszéria': '#f4c430', 'Felirat': '#232323', 'Jel': '#232323'}}, tipp: 'Mindkét oldalán ott a név. Asztali dísz, a kerekei nem forognak. Fa támasszal nyomtasd.'},
     {id: 'allat', nev: 'Cica, kutya, nyuszi', ter: true, mezok: [['Név a talapzaton']], stilek: ['Cica', 'Kutya', 'Nyuszi'], csuszkak: {hossz: 'Magasság'}, van: ['font', 'jel'], alap: {hossz: 90, jel: 'mancs', stil: 'a'}, szinek: {'Talapzat': '#2f6fde', 'Test': '#f0a04b', 'Fej': '#f0a04b', 'Fülek': '#f0a04b', 'Hátsó lábak': '#f0a04b', 'Első lábak': '#f0a04b', 'Farok': '#f0a04b', 'Mancsok': '#fff4e6', 'Mellkas': '#fff4e6', 'Pofa': '#fff4e6', 'Fülbelső': '#f3a6b8', 'Orr': '#e0607e', 'Szemek': '#232323', 'Csillogás': '#ffffff', 'Nyakörv': '#d11f3a', 'Medál': '#f4c430', 'Felirat': '#ffffff', 'Jel': '#ffffff'}, stilSzin: {b: {'Test': '#b9783f', 'Fej': '#b9783f', 'Hátsó lábak': '#b9783f', 'Első lábak': '#b9783f', 'Farok': '#6b4226', 'Fülek': '#6b4226', 'Orr': '#232323', 'Talapzat': '#2e9e4f'}, c: {'Test': '#d9d4cf', 'Fej': '#d9d4cf', 'Hátsó lábak': '#d9d4cf', 'Első lábak': '#d9d4cf', 'Fülek': '#d9d4cf', 'Farok': '#ffffff', 'Mancsok': '#ffffff', 'Mellkas': '#ffffff', 'Pofa': '#ffffff', 'Talapzat': '#e85d9e'}}, tipp: 'Színezd a saját kedvenced színeire. Fa támasszal nyomtasd, kisgyereknek az apró részek miatt ne add.'},
@@ -190,7 +199,7 @@ const Mag = (() => {
   );
   for (const [cs, l] of Object.entries(CSOPORT)) for (const id of l) TERMEK.find(t => t.id === id).csoport = cs;
   TERMEK.sort((a, b) => { const i = Object.values(CSOPORT).flat(); return i.indexOf(a.id) - i.indexOf(b.id); });
-  const KOZOS = {felirat: 'nincs', all: '', hossz: 40, valt: 1, stil: 'a', px: 0, py: 0, forg: 0, magas: 16, meret: 80, talpV: 3, betuV: 1.2, szegely: 2.5, sarok: 4, lyuk: 5, jel: '', kar: 'nincs', mod: 'kiemelt', alak: 'kor', perem: 'van'};
+  const KOZOS = {v1: '', v2: '', felirat: 'nincs', all: '', hossz: 40, valt: 1, stil: 'a', px: 0, py: 0, forg: 0, magas: 16, meret: 80, talpV: 3, betuV: 1.2, szegely: 2.5, sarok: 4, lyuk: 5, jel: '', kar: 'nincs', mod: 'kiemelt', alak: 'kor', perem: 'van'};
   for (const t of TERMEK) { t.alap = {...KOZOS, ...t.alap}; t.rend = t.rend || [[0, 1]]; }
   const termek = id => TERMEK.find(t => t.id === id) || TERMEK[0];
 
@@ -342,6 +351,7 @@ const Mag = (() => {
       maci: `<g fill="#9a6a42"><circle cx="20" cy="8" r="5"/><circle cx="40" cy="8" r="5"/><circle cx="30" cy="16" r="12"/><ellipse cx="30" cy="36" rx="14" ry="9"/></g><ellipse cx="30" cy="20" rx="5.500" ry="4" fill="#e0c097"/><circle cx="25" cy="14" r="1.500" fill="#2b2b2b"/><circle cx="35" cy="14" r="1.500" fill="#2b2b2b"/><circle cx="30" cy="18.500" r="1.600" fill="#2b2b2b"/><path fill="#d11f3a" d="M30 42c-11-7-8-13-4-13 3 0 4 3 4 3s1-3 4-3c4 0 7 6-4 13z"/>`
     });
     Object.assign(IK, {
+      pingvin: `<ellipse cx="30" cy="29" rx="14" ry="15.500" fill="#26303f"/><ellipse cx="30" cy="34" rx="9" ry="10" fill="#fff"/><circle cx="26" cy="21" r="4.500" fill="#fff"/><circle cx="34" cy="21" r="4.500" fill="#fff"/><circle cx="26.500" cy="21" r="1.500"/><circle cx="33.500" cy="21" r="1.500"/><path fill="#f4802a" d="M27 24h6l-3 3.500zM19 43h9v3h-9zM32 43h9v3h-9z"/><path fill="#d11f3a" d="M19 13C22 4 31 1 43 5c-4 1-4 4-3 8z"/><path fill="#fff" stroke="#c9ced6" stroke-width=".7" d="M18 12h24v4H18z"/><circle cx="44" cy="6" r="3" fill="#fff" stroke="#c9ced6" stroke-width=".7"/>`,
       vonat: `<path fill="#d11f3a" d="M2 30h20v8H2zM14 14h9v17h-9z"/><path fill="#2f6fde" d="M3 21h12v10H3z"/><path fill="#232323" d="M5 13h5v8H5zM13 11h11v4H13z"/><path fill="#2e9e4f" d="M25 30h15v8H25z"/><path fill="#f4802a" d="M43 30h15v8H43z"/><path fill="#f4c430" d="m32.500 14 6 16h-4l-1-3h-3l-1 3h-3zM46 14h8v4h-4v2h4v4h-4v2h4v4h-8z"/><g fill="#232323"><circle cx="7" cy="39" r="4"/><circle cx="18" cy="39" r="4"/><circle cx="29" cy="39" r="3.500"/><circle cx="37" cy="39" r="3.500"/><circle cx="47" cy="39" r="3.500"/><circle cx="55" cy="39" r="3.500"/></g>`,
       auto: `<path fill="#d11f3a" d="M3 35V25l12-3 9-11h19l9 11 5 3v10z"/><path fill="#2b3440" d="m19 22 7-8h6v8zM35 14h7l6 8H35z"/><g fill="#232323"><circle cx="16" cy="35" r="6.500"/><circle cx="45" cy="35" r="6.500"/></g><g fill="#c9ced6"><circle cx="16" cy="35" r="3"/><circle cx="45" cy="35" r="3"/></g>`,
       allat: `<path fill="#f0a04b" d="M17 18 18 3l9 6h6l9-6 1 15c0 8-6 12-13 12s-13-4-13-12zM18 44c0-10 5-14 12-14s12 4 12 14z"/><path fill="#d11f3a" d="M22 28h16v3H22z"/><circle cx="25" cy="17" r="2" fill="#232323"/><circle cx="35" cy="17" r="2" fill="#232323"/><path fill="#e0607e" d="M28 21h4l-2 2.500z"/>`,
@@ -1094,9 +1104,122 @@ const Mag = (() => {
     else { G('Pofa', 0, 4.8, 4, 4, -3.4, -13.6, 43.5); G('Pofa', 1, 4.8, 4, 4, 3.4, -13.6, 43.5); G('Orr', 0, 2, 1.5, 1.5, 0, -17.2, 46.3); if (s === 'c') G('Farok', 0, 6.5, 6.5, 6.5, 0, 21, 9); else for (let i = 0; i < 9; i++) { const a = .15 + i * .22; G('Farok', 0, 3.6, 3.6, 3.6, 7 + 17 * Math.sin(a), 19 - i * 1.5, 4 + i * 1.6); } }
     return kesz3d(m[0], sokbol(D), n, {hianyzik: h, kamera: [.2, .3, 1]});
   }
-  const TERBELI = {auto, vonat, kastely, gomba, allat, kaktusz, szulinap, raketa, maci, rozsa, hernyo, kupa, suti, tarto, labirintus, lufi, giro, mecses: (m, b) => koszoru(m, b, true), szalveta: (m, b) => koszoru(m, b, false), kapszula: (m, b) => csavaros(m, b, false), persely: (m, b) => csavaros(m, b, true), kettos, litofan, hang: hullam, vaza, doboz: dobozka};
+  // Domború folt egy felületen: f(u: 0 közép..1 perem, szög, belső-e) → pont
+  function folt(f, nev, db, nu = 8, nt = 48) {
+    const V = [], T = [], ut = [];
+    for (const k of [0, 1]) {
+      const c = V.length / 3; V.push(...f(0, 0, k)); const g = [];
+      for (let i = 1; i <= nu; i++) { g.push(V.length / 3); for (let j = 0; j < nt; j++) V.push(...f(i / nu, j / nt * 2 * Math.PI, k)); }
+      const h = (a, b, d) => k ? T.push(a, d, b) : T.push(a, b, d);
+      for (let j = 0; j < nt; j++) { const n = (j + 1) % nt; h(c, g[0] + j, g[0] + n); for (let i = 1; i < nu; i++) { h(g[i-1] + j, g[i] + j, g[i] + n); h(g[i-1] + j, g[i] + n, g[i-1] + n); } }
+      ut.push(g[nu-1]);
+    }
+    const [o, i] = ut; for (let j = 0; j < nt; j++) { const n = (j + 1) % nt; T.push(o + n, o + j, i + j, o + n, i + j, i + n); }
+    return resz(rendez({V, T}), nev, db);
+  }
+  const simit = p => z => {                  // sima görbe a [z, r] pontokon át
+    if (z <= p[0][0]) return p[0][1]; const n = p.length - 1; if (z >= p[n][0]) return p[n][1];
+    const i = p.findIndex((q, j) => j < n && z <= p[j+1][0]), m = j => j <= 0 || j >= n ? (p[Math.min(n, j + 1)][1] - p[Math.max(0, j - 1)][1]) / (p[Math.min(n, j + 1)][0] - p[Math.max(0, j - 1)][0]) : (p[j+1][1] - p[j-1][1]) / (p[j+1][0] - p[j-1][0]);
+    const h = p[i+1][0] - p[i][0], t = (z - p[i][0]) / h, a = t * t, c = a * t; return (2*c - 3*a + 1) * p[i][1] + (c - 2*a + t) * h * m(i) + (3*a - 2*c) * p[i+1][1] + (c - a) * h * m(i + 1);
+  };
+  // Szöveg középre, w × h területre; hosszú szövegnél két sorban, ha úgy nagyobb
+  function beleir(font, s, w, h) {
+    const szo = s.trim().split(/\s+/), hianyzik = []; let jo = null;
+    for (let i = 0; i < szo.length; i++) {
+      const sorok = [szo.slice(0, i), szo.slice(i)].filter(q => q.length).map(q => { const u = sorUtak(font, q.join(' '), 10); hianyzik.push(...u.hianyzik); return u.u; }); if (sorok.some(u => !u.length)) continue;
+      const D = sorok.map(doboz), n = sorok.length, k = Math.min(...D.map(d => w / (d.x1 - d.x0)), h / (n * 11 + (n - 1) * 3.5));
+      const u = sorok.flatMap((u, j) => { const d = D[j], y = ((n - 1) / 2 - j) * 14.5 * k; return mozgat(u, -(d.x0 + d.x1) / 2 * k, y - (n > 1 ? 3.6 * k : (d.y0 + d.y1) / 2 * k), k); });
+      if (!jo || k > jo.k * 1.08) jo = {u, k};
+    }
+    return {u: jo?.u || [], hianyzik: [...new Set(hianyzik)]};
+  }
+
+  // Pingvin cserélhető sapkával és tárggyal
+  function pingvin(m, b) {
+    const k = b.hossz / 77, g = 12 * k, yt = 8, {t, n, h: hianyzik} = talpNev(m, b, 33 * k, g), D = [t], F = [n], hi = [...hianyzik];
+    const G = (nev, i, rx, ry, rz, x, y, z) => D.push(gombo(rx * k, ry * k, rz * k, x * k, y * k, z * k + g, nev, i));
+    const L = (nev, i, p, x = 0, y = yt, N = 96) => D.push(lathe(p.map(([z, r]) => [z * k + g, r * k]), nev, i, x * k, y * k, N));
+    const pr = simit([[-.3, 14.5], [5, 18.6], [14, 21], [25, 20.6], [34, 18.4], [41, 17], [48, 17.3], [54, 15.8], [59, 12.4], [62.5, 7.8], [64.2, 3.6], [64.8, .3]]);
+    const sor = (a, z, d, db = 40) => Array.from({length: db + 1}, (_, i) => { const q = a + (z - a) * i / db; return [q, pr(q) + d]; });
+    L('Test', 0, sor(-.3, 64.8, 0, 60));
+    // minta a testen: ellipszis alakú folt (szög, magasság)
+    const minta = (nev, i, a0, z0, a, rz, v) => D.push(folt((u, s, be) => { const f = a0 + a * u * Math.cos(s), z = z0 + rz * u * Math.sin(s), r = pr(z) + (be ? -1.4 : v * (1 - .25 * u * u)); return [r * Math.sin(f) * k, (yt - r * Math.cos(f)) * k, z * k + g]; }, nev, i));
+    minta('Has', 0, 0, 20, .86, 19, 1); [-1, 1].forEach((e, i) => minta('Arc', i, e * .33, 49.6, .44, 7, 1));
+    [-1, 1].forEach((e, i) => {
+      minta('Szemek', i, e * .37, 50.2, .125, 2.8, 1.9); minta('Csillogás', i, e * .37 - .035, 51.4, .042, .9, 2.4); minta('Pír', i, e * .66, 46.4, .12, 1.5, 1.5);
+      G('Lábak', i, 7, 10, 4.2, e * 11.5, -13, 1.2);
+      const c = Math.cos(e * .3), s = -Math.sin(e * .3);
+      D.push(mozdit(gombo(3.7 * k, 8 * k, 13.5 * k, 0, 0, 0 + 13.5 * k, 'Szárnyak', i), (x, y, z) => { z -= 13.5 * k; const q = x * c + z * s, w = -x * s + z * c; return [q + e * 20.5 * k, y + (yt - 6) * k - w * .3, w + 26 * k + g]; }));
+    });
+    D.push(mozdit(gombo(4.4 * k, 6 * k, 2.6 * k, 0, 0, 2.6 * k, 'Csőr', 0), (x, y, z) => [x, y + (yt - 17.6) * k, z + (46.3 - 2.6) * k + g - Math.max(0, -y) * .12]));
+    // sál
+    L('Sál', 0, [[38, pr(38) - 1], [38.6, pr(39) + 1.6], [40.5, pr(40.5) + 2.6], [42.6, pr(42) + 1.6], [43.2, pr(43) - 1]]);
+    D.push(mozdit(resz(test(eltol([tegla(-2.6 * k, -12 * k, 2.6 * k, 0)], .8 * k), 0, 3 * k), 'Sál', 1), (x, y, z) => { const zz = 40.5 * k + y, f = -.86 + x / (20 * k); const r = (pr(Math.max(0, zz / k)) - .8) * k + z + .5 * k; return [r * Math.sin(f), yt * k - r * Math.cos(f), zz + g]; }));
+
+    // --- fejfedő ---
+    const pont = (nev, i, r, x, z, y = yt) => G(nev, i, r, r, r, x, y, z), v1 = b.v1;
+    if (v1 === 'mikulas') {
+      const hajl = z => z < 60 ? 0 : (z - 60) ** 2 * .018;
+      D.push(resz(mozdit(esztergal([[56, 15.6], [60, 13.4], [64, 11.2], [68, 9], [72, 6.9], [76, 4.9], [80, 3], [82, 2.2]].map(([z, r]) => [z, korsor(r, 72)])), (x, y, z) => [(x + hajl(z)) * k, (y + yt) * k, (z + 2.6) * k + g]), 'Sapka', 0));
+      L('Sapkaszegély', 0, [[55, pr(55) - 1], [55.6, 16.6], [57.4, 18], [60, 17.6], [61.6, 15.4], [62, 11]]); pont('Bojt', 0, 4.2, hajl(82) + .5, 86.1);
+    } else if (v1 === 'parti') {
+      L('Sapka', 0, [[57.5, 11.8], [58, 12], [82, 1.6]]); [[61, 65], [69, 73]].forEach(([a, z], i) => { const r = q => 12 - (q - 58) * 10.4 / 24; L('Sapkacsíkok', i, [[a, r(a) - 1], [a, r(a) + .5], [z, r(z) + .5], [z, r(z) - 1]]); });
+      pont('Bojt', 0, 3.4, 0, 83.2); L('Sapkaszegély', 0, [[56.8, 11], [57.4, 14.4], [59.2, 14.4], [60, 11.2]]);
+    } else if (v1 === 'ballagas') {
+      L('Sapka', 0, [[55.6, pr(55.6) - 1], [55.8, 16.6], [60, 16.4], [67.4, 16.4]]);
+      const q = 19 * k, f = Math.PI / 4 - .25; D.push(resz(mozdit(test(eltol([tegla(-q + k, -q + k, q - k, q - k)], k), 67.2 * k + g, 70 * k + g), (x, y, z) => [x * Math.cos(f) - y * Math.sin(f), x * Math.sin(f) + y * Math.cos(f) + yt * k, z]), 'Sapka', 1));
+      L('Bojt', 0, [[69.6, 2.6], [71.2, 2.4], [72, .8]]);
+      const x1 = 17.4, y1 = yt - 9.5; D.push(resz(test(eltol([irany(mm([[0, yt - .5], [x1, y1 - .5], [x1, y1 + .5], [0, yt + .5]].map(([x, y]) => [x * k, y * k])))], .5 * k), 69.7 * k + g, 71 * k + g), 'Bojt', 1));
+      L('Bojt', 2, [[54, 2.9], [56, 2.7], [61, 1.7], [62, 2.1], [63.4, 1.7], [64, 1.2], [71, 1.2]], x1, y1, 32);
+    } else if (v1 === 'korona') {
+      const R = 12.4 * k, N = 7;
+      // zárt koszorú: a perem magassága a szög szerint változik
+      const Q = 28 * N, w = 1.7 * k, V = [], T = [], cs = j => { const e = (j / Q * N) % 1; return (6 + 6.5 * (1 - Math.abs(e * 2 - 1))) * k; };
+      for (let j = 0; j < Q; j++) { const a = j / Q * 2 * Math.PI - Math.PI / 2 - Math.PI / N, H = cs(j); for (const [r, z] of [[R + w / 2, 0], [R + w / 2 + H * .1, H], [R - w / 2 + H * .1, H], [R - w / 2 - 1.5 * k, 0]]) V.push(r * Math.cos(a), r * Math.sin(a) + yt * k, 56.5 * k + g + z); }
+      for (let j = 0; j < Q; j++) for (let e = 0; e < 4; e++) { const f = (e + 1) % 4, l = (j + 1) % Q; T.push(j * 4 + e, l * 4 + e, l * 4 + f, j * 4 + e, l * 4 + f, j * 4 + f); }
+      D.push(resz(rendez({V, T}), 'Korona', 0));
+      for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI - Math.PI / 2, x = Math.cos(a), y = Math.sin(a); G('Drágakövek', i, 1.7, 1.7, 1.7, 13.7 * x, yt + 13.7 * y, 69.6); if (i % 2 === 0) G('Drágakövek', N + i, 1.5, 1.5, 1.5, 13.3 * x, yt + 13.3 * y, 59.6); }
+    } else if (v1 === 'kotott') {
+      L('Sapka', 0, [...Array.from({length: 22}, (_, i) => { const f = i / 21 * 1.5; return [58.4 + 12.4 * Math.sin(f), 16.6 * Math.cos(f)]; })]);
+      L('Sapkaszegély', 0, [[55, pr(55) - 1], [55.4, 17], [56.5, 18.2], [60, 18], [61, 16.8], [61.2, 13]]); pont('Bojt', 0, 5, 0, 73.4);
+      for (let i = 0; i < 24; i++) { const a = i / 24 * 2 * Math.PI; D.push(gombo(.9 * k, .9 * k, 2.5 * k, 17.9 * Math.cos(a) * k, (yt + 17.9 * Math.sin(a)) * k, 58.2 * k + g, 'Sapkaszegély', i + 1)); }
+    } else if (v1 === 'masni') {
+      [-1, 1].forEach((e, i) => D.push(mozdit(folt((u, s, be) => { const x = 5.6 + 5.6 * u * Math.cos(s), y = (1.2 + x * .42) * u * Math.sin(s) * 1.05, w = (1 - u * u * .75) * 2.6; return [e * x, be ? w : -w, y]; }, 'Masni', i), (x, y, z) => [x * k, (y + yt - 3) * k, (z + 64.5) * k + g])));
+      G('Masnicsomó', 0, 2.6, 3, 2.8, 0, yt - 3, 64.5);
+    }
+
+    // --- mit tart a kezében (a talapzaton áll) ---
+    const v2 = b.v2, s = (m[1] || '').trim(), yk = -19;
+    const felir = (w, h, zk, y0, nev = 'Tábla szövege') => { const q = beleir(b.font, s, w * k, h * k); hi.push(...q.hianyzik); if (q.u.length) F.push(allo(mozgat(q.u, 0, zk * k + g), -(y0 + .3) * k, -(y0 - 1) * k, nev, 0)); };
+    if (v2 === 'sziv') { const j = mm(szivForma(120).map(([x, y]) => [(x - .5) * 25 * k, g + (y * 24 + 9.500) * k])), u = [irany(j)], y0 = 14 * k; for (const [e, a, z] of [[0, -4.5, 7], [-.8, -5, 7.8], [-1.8, -5.5, 8.4]]) D.push(allo(eltol(u, e * k), y0 + a * k, y0 + z * k, 'Szív', 0));
+    } else if (v2 === 'ajandek') {
+      const w = 11, y0 = yk - 5.5, y1 = yk + 6.5, box = (x0, a, x1, c, z0, z1, nev, i) => D.push(resz(test([tegla(x0 * k, a * k, x1 * k, c * k)], z0 * k + g, z1 * k + g), nev, i));
+      box(-w, y0, w, y1, -.3, 13, 'Ajándékdoboz', 0); box(-w - 1, y0 - 1, w + 1, y1 + 1, 12.6, 16.500, 'Ajándékdoboz', 1);
+      box(-1.7, y0 - 1.6, 1.7, y1 + .2, -.3, 17.2, 'Szalag', 0); box(-w - 1.6, yk - 1.2, w + 1.6, yk + 2.2, -.3, 17.2, 'Szalag', 1);
+      [-1, 1].forEach((e, i) => D.push(mozdit(gombo(5 * k, 2.6 * k, 2.8 * k, 0, 0, 2.8 * k, 'Szalag', i + 2), (x, y, z) => [x * .95 + e * 4.6 * k, y + (yk + .5) * k, z - 2.8 * k + 19 * k + Math.abs(x + e * 4.6 * k) * .28 + g]))); G('Szalag', 4, 2, 2.2, 2, 0, yk + .5, 18.6);
+    } else if (v2 === 'labda') {
+      const R = 11, c = [0, yk, R - .8]; G('Labda', 0, R, R, R, ...c); const fi = (1 + Math.sqrt(5)) / 2; let i = 0;
+      const dolt = ([x, y, z]) => { const a = .42, q = y * Math.cos(a) - z * Math.sin(a); return [x, q, y * Math.sin(a) + z * Math.cos(a)]; };
+      for (const p of [[0, 1, fi], [0, 1, -fi], [0, -1, fi], [0, -1, -fi], [1, fi, 0], [1, -fi, 0], [-1, fi, 0], [-1, -fi, 0], [fi, 0, 1], [fi, 0, -1], [-fi, 0, 1], [-fi, 0, -1]]) {
+        const q = dolt(p), l = Math.hypot(...q), d = q.map(e => e / l), a = Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0], kr = (p, q) => [p[1]*q[2] - p[2]*q[1], p[2]*q[0] - p[0]*q[2], p[0]*q[1] - p[1]*q[0]]; if (c[2] + d[2] * R < 2.500) continue;
+        let e1 = kr(a, d); const n1 = Math.hypot(...e1); e1 = e1.map(e => e / n1); const e2 = kr(d, e1);
+        D.push(folt((u, s, be) => { const st = 2 * Math.PI / 5, r = .37 * u * Math.cos(st / 2) / Math.cos((s % st) - st / 2), v = d.map((e, j) => e * Math.cos(r) + (e1[j] * Math.cos(s) + e2[j] * Math.sin(s)) * Math.sin(r)), w = be ? R - 1.5 : R + .35; return v.map((e, j) => (e * w + c[j]) * k + (j === 2 ? g : 0)); }, 'Labdafoltok', i++, 5, 40));
+      }
+    } else if (v2 === 'virag') {
+      L('Csokorpapír', 0, [[-.3, 4.2], [2, 3.2], [5, 3.4], [17, 9.6], [18, 9.4]], 0, yk + 1.500, 48); L('Szalag', 0, [[3.4, 3], [3.8, 4.2], [6, 4.8], [6.4, 3.4]], 0, yk + 1.500, 48);
+      G('Levelek', 0, 9, 9, 4, 0, yk + 1.500, 17.5);
+      [[0, -5.500, 20.5], [-5.6, -.5, 21.5], [5.6, -.5, 21.5], [0, 2.4, 25]].forEach(([x, y, z], i) => { for (let j = 0; j < 6; j++) { const a = j / 6 * 2 * Math.PI + i; G('Virágok', i, 2, 2, 1.9, x + 2.700 * Math.cos(a), yk + 1.500 + y - Math.sin(a) * .9, z + 2.4 * Math.sin(a)); } G('Virágközép', i, 1.9, 2.7, 1.9, x, yk + y + .8, z); });
+    } else if (v2 === 'tabla') {
+      const y0 = yk - 6.8; D.push(allo(eltol([tegla(-18.5 * k, g + 1.7 * k, 18.5 * k, g + 17.500 * k)], 2 * k), -(y0 + 3.4) * k, -y0 * k, 'Tábla', 0)); felir(36.5, 15, 9.6, y0);
+    } else if (v2 === 'szam' && s) {
+      const q = beleir(b.font, s.slice(0, 4).replace(/\s/g, ''), 38 * k, 28 * k); hi.push(...q.hianyzik);
+      if (q.u.length) { const d = doboz(q.u); D.push(allo(mozgat(q.u, 0, g - .5 * k - d.y0), 11.5 * k, 22 * k, 'Szám', 0)); }
+    }
+    return kesz3d(m[0], sokbol(D), sokbol(F.filter(q => q.T.length)), {hianyzik: [...new Set(hi)], kamera: [.22, .28, 1]});
+  }
+  const TERBELI = {pingvin, auto, vonat, kastely, gomba, allat, kaktusz, szulinap, raketa, maci, rozsa, hernyo, kupa, suti, tarto, labirintus, lufi, giro, mecses: (m, b) => koszoru(m, b, true), szalveta: (m, b) => koszoru(m, b, false), kapszula: (m, b) => csavaros(m, b, false), persely: (m, b) => csavaros(m, b, true), kettos, litofan, hang: hullam, vaza, doboz: dobozka};
   // Ezt kapják a csomagban érkező ajándékok építő függvényei
-  const ESZKOZ = {test, esztergal, gyuru, palast, palastok, korpalast, korbe, lemez, gombo, allo, hosszan, lathe, talpNev, cserep, tolva, atfordit, mozdit, resz, sokbol, osszefuz, rendez, kesz3d, igazit, blokk, valogat, sorUtak, kozepre, kezdo, teljes, mozgat, eltol, egyesit, kivon, metszet, kulsok, kor, tegla, sokszog, mm, doboz, korsor, veletlen, vanJel, jelUtak, szivForma, ures: () => ({V: [], T: []})};
+  const ESZKOZ = {test, esztergal, gyuru, palast, palastok, korpalast, korbe, lemez, gombo, folt, simit, beleir, allo, hosszan, lathe, talpNev, cserep, tolva, atfordit, mozdit, resz, sokbol, osszefuz, rendez, kesz3d, igazit, blokk, valogat, sorUtak, kozepre, kezdo, teljes, mozgat, eltol, egyesit, kivon, metszet, kulsok, kor, tegla, sokszog, mm, doboz, korsor, veletlen, vanJel, jelUtak, szivForma, ures: () => ({V: [], T: []})};
 
   function darab(mezok, b) {
     if (modellek.has(b.forma)) return modellre(mezok, b);
