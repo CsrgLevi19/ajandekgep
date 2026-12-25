@@ -1,0 +1,138 @@
+# Ajándékgép – automatikus kiadás.
+# Amikor a main ágon megváltozik a verziószám (ajandekgep/__init__.py), a GitHub gépei elkészítik:
+#   - Ajandekgep-Windows.zip     (Windowson, PyInstaller + Telepites.bat)
+#   - Ajandekgep-Mac.dmg         (Apple Silicon)
+#   - Ajandekgep-kod.zip         (csak a kód – a program ezzel frissíti magát telepítés nélkül)
+#   - Ajandekgep-frissites.json  (verzió + ellenőrzőkód – ezt nézi a program)
+#   - Ajandekgep-forraskod.zip
+# és kiadásként (Release) közzéteszik. A telepített programok innen veszik észre az új verziót.
+# Újraépítés: Actions fül → Kiadás → Run workflow.
+name: Kiadás
+
+on:
+  push:
+    branches: [main]
+    paths: ["ajandekgep/__init__.py", ".github/workflows/kiadas.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kiadas
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Csomagok
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-build.txt
+      - name: Fordítás (PyInstaller)
+        run: python -m PyInstaller --noconfirm Ajandekgep.spec
+      - name: Indítási próba (minden ajándék elkészítésével)
+        shell: pwsh
+        run: |
+          $env:QTWEBENGINE_CHROMIUM_FLAGS = "--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist"
+          $env:AJANDEKGEP_SELFTEST_FILE = "$PWD/proba.txt"
+          $p = Start-Process -FilePath dist/Ajandekgep/Ajandekgep.exe -ArgumentList "--selftest" -Wait -PassThru
+          if (Test-Path proba.txt) { Get-Content proba.txt }
+          if ($p.ExitCode -ne 0) { throw "A lefordított program nem indult el (kód: $($p.ExitCode))" }
+          if (-not (Select-String -Path proba.txt -Pattern "AJANDEKGEP-SELFTEST-OK" -Quiet)) { throw "Az indítási próba nem sikerült" }
+          Write-Host "Indítási próba rendben"
+      - name: Csomagolás
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force kiadas | Out-Null
+          Copy-Item -Recurse dist/Ajandekgep kiadas/Ajandekgep
+          Copy-Item installer/Telepites.bat, installer/OLVASSEL.txt kiadas/Ajandekgep/
+          Compress-Archive -Path kiadas/Ajandekgep -DestinationPath kiadas/Ajandekgep-Windows.zip -CompressionLevel Optimal
+          Get-Item kiadas/Ajandekgep-Windows.zip | Format-List Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: kiadas/Ajandekgep-Windows.zip
+
+  mac:
+    runs-on: macos-15
+    env:
+      PY_VER: "3.12.10"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python telepítése (python.org)
+        run: |
+          curl -fsSL -o py.pkg "https://www.python.org/ftp/python/${PY_VER}/python-${PY_VER}-macos11.pkg"
+          sudo installer -pkg py.pkg -target /
+          V="${PY_VER%.*}"
+          PY="/Library/Frameworks/Python.framework/Versions/$V/bin/python$V"
+          "$PY" --version
+          "$PY" -m venv .venv
+      - name: Csomagok
+        run: |
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.txt -r requirements-build.txt
+      - name: Fordítás (PyInstaller)
+        run: .venv/bin/python -m PyInstaller --noconfirm Ajandekgep.spec
+      - name: Indítási próba (minden ajándék elkészítésével)
+        run: |
+          "dist/Ajándékgép.app/Contents/MacOS/Ajandekgep" --selftest | tee proba.txt
+          grep -q AJANDEKGEP-SELFTEST-OK proba.txt
+      - name: Aláírás (ad-hoc) és dmg
+        run: |
+          APP="dist/Ajándékgép.app"
+          codesign --force --deep --sign - "$APP"
+          mkdir -p kiadas/dmg
+          ditto "$APP" "kiadas/dmg/Ajándékgép.app"
+          ln -s /Applications "kiadas/dmg/Alkalmazások"
+          hdiutil create -volname "Ajándékgép" -srcfolder kiadas/dmg -ov -format UDZO kiadas/Ajandekgep-Mac.dmg
+          ls -l kiadas/Ajandekgep-Mac.dmg
+      - name: Indítási próba a dmg-ből
+        run: |
+          hdiutil attach kiadas/Ajandekgep-Mac.dmg -mountpoint /tmp/ag -nobrowse
+          "/tmp/ag/Ajándékgép.app/Contents/MacOS/Ajandekgep" --selftest | tee proba2.txt
+          hdiutil detach /tmp/ag
+          grep -q AJANDEKGEP-SELFTEST-OK proba2.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: kiadas/Ajandekgep-Mac.dmg
+
+  release:
+    needs: [windows, mac]
+    if: ${{ !cancelled() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: letoltott
+      - name: Fájlok összeválogatása
+        run: |
+          mkdir -p kiadas
+          cp letoltott/windows/Ajandekgep-Windows.zip kiadas/
+          if [ -f letoltott/mac/Ajandekgep-Mac.dmg ]; then cp letoltott/mac/Ajandekgep-Mac.dmg kiadas/; else echo "::warning::A Mac-build nem készült el, csak Windows + forrás kerül ki."; fi
+          ls -l kiadas
+      - name: Kódcsomag + frissítésleíró
+        run: python3 tools/frissites_csomag.py kiadas
+      - name: Forráskód-zip
+        run: git archive --format=zip --prefix=Ajandekgep/ -o kiadas/Ajandekgep-forraskod.zip HEAD
+      - name: Kiadás közzététele
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(sed -n 's/^VERZIO = "\(.*\)"/\1/p' ajandekgep/__init__.py)"
+          NOTES="Ajándékgép ${TAG#v}"
+          [ -f KIADAS.md ] && NOTES="$(cat KIADAS.md)"
+          FILES=$(ls kiadas/*.zip kiadas/*.dmg kiadas/*.json 2>/dev/null)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+            gh release edit "$TAG" --title "Ajándékgép ${TAG#v}" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" $FILES --title "Ajándékgép ${TAG#v}" --notes "$NOTES" --latest
+          fi

@@ -1,0 +1,17 @@
+AJÁNDÉKGÉP – Windows
+====================
+
+Névre szóló 3D ajándékok és webshopos termékképek készítése.
+
+Telepítés:
+  1. Csomagold ki ezt a zip fájlt (jobb klikk -> Összes kibontása).
+  2. A kibontott Ajandekgep mappában indítsd el a Telepites.bat fájlt.
+  3. Kész: Start menü vagy Asztal -> Ajándékgép.
+
+Ha a Windows figyelmeztet („A Windows megvédte a számítógépet”):
+  További információ -> Futtatás mindenképp.
+
+Frissítés: ha van új verzió, a program tetején egy sáv jelzi.
+Egy kattintás a „Frissítés most” gombra, és a program újraindul az új verzióval.
+
+Új ajándék vagy saját modell: húzd a fájlt (.ajandek, .stl, .3mf, .obj) a program ablakába.

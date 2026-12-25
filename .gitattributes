@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+installer/OLVASSEL.txt text eol=crlf
+*.ico binary
+*.icns binary
+*.png binary

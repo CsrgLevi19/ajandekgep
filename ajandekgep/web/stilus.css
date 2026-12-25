@@ -1,0 +1,96 @@
+@font-face{font-family:Figtree;font-weight:400;src:url(betu/figtree-latin-ext-400-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Figtree;font-weight:400;src:url(betu/figtree-latin-400-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Figtree;font-weight:600;src:url(betu/figtree-latin-ext-600-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Figtree;font-weight:600;src:url(betu/figtree-latin-600-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"Baloo 2";font-weight:700;src:url(betu/baloo-2-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1014);--ink:light-dark(#2b1220,#fbe9ec);--halk:light-dark(#74525f,#c9a4ae);--szin:light-dark(#f5bfc9,#4a2230);--vonal:light-dark(#e6cdd3,#553440);--piros:light-dark(#c71f37,#ff7a8a);--pirosra:light-dark(#fff,#2b0a11)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 32px/1.05 "Baloo 2",Figtree,sans-serif;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--piros);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100%;min-height:0}
+.szinpad{position:relative;background:var(--szin);overflow:hidden}
+.szinpad canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.adat{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:end;pointer-events:none}
+.paletta{position:absolute;right:16px;top:76px;display:grid;grid-template-columns:repeat(2,44px);gap:6px;padding:8px;border-radius:14px;background:var(--bg)}
+.paletta button,.paletta label{position:relative;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--vonal);cursor:grab;touch-action:none;display:grid;place-items:center;font-size:24px;line-height:1}
+.paletta [aria-pressed=true]{outline:3px solid var(--piros);outline-offset:2px}
+.paletta label{cursor:pointer}.paletta label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.reszcim{position:absolute;margin:0;padding:4px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;pointer-events:none;transform:translate(-50%,-190%);white-space:nowrap;z-index:3}
+.golyo{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px #0006;pointer-events:none;z-index:9}
+.szinpad.ecset canvas{cursor:crosshair}
+.nezo{position:absolute;right:16px;top:16px;display:flex;gap:8px}.nezo button{background:var(--bg);border-color:transparent;padding:0 14px}
+.adat p{margin:0;padding:8px 14px;border-radius:10px;background:var(--bg);max-width:100%}
+#baj{background:var(--piros);color:var(--pirosra);font-weight:600}
+.panel{overflow-y:auto;padding:20px 24px 0;display:grid;gap:20px;align-content:start}
+fieldset{border:0;margin:0;padding:0}
+legend,.cim{font-weight:600;padding:0;margin:0 0 6px;display:block}
+.valt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--vonal);border-radius:12px;padding:3px}
+.valt label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;border-radius:9px;cursor:pointer;line-height:1.15;padding:2px 4px}
+.valt input,.betuk input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.valt label:has(:checked){background:var(--ink);color:var(--bg)}
+.valt label:has(:focus-visible),.betuk label:has(:focus-visible){outline:3px solid var(--piros);outline-offset:2px}
+input[type=text],textarea{width:100%;border:1px solid var(--vonal);border-radius:12px;background:var(--bg);padding:10px 14px}
+#nev{font-size:22px;font-weight:600}
+textarea{min-height:132px;resize:vertical;display:block}
+.betuk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.betuk label{position:relative;height:58px;border:2px solid var(--vonal);border-radius:12px;display:grid;place-items:center;padding:6px 10px;overflow:hidden}
+.betuk label:has(:checked){border-color:var(--piros)}
+.betuk svg{width:100%;height:42px;fill:currentColor;display:block}
+.ajandek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ajandek label{position:relative;border:2px solid var(--vonal);border-radius:12px;padding:8px 4px 6px;display:grid;gap:6px;text-align:center;font-size:13px;line-height:1.15;align-content:start}
+.ajandek label:has(:checked){border-color:var(--piros)}.ajandek label:has(:focus-visible),.jelek label:has(:focus-visible){outline:3px solid var(--piros);outline-offset:2px}
+.ajandek input,.jelek input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ajandek i{display:block;height:46px}.ajandek svg{width:100%;height:46px;display:block}
+.jelek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.jelek label{position:relative;height:46px;border:2px solid var(--vonal);border-radius:10px;display:grid;place-items:center;font-size:13px}
+.jelek label:has(:checked){border-color:var(--piros)}.jelek svg{width:26px;height:22px;fill:currentColor}
+.mezok{display:grid;gap:12px}
+#csoportok{margin-bottom:8px;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}.fajl{display:grid;gap:8px;margin-top:8px}
+.tolt{position:relative;display:grid;place-items:center;min-height:48px;border:2px dashed var(--vonal);border-radius:12px;font-weight:600;cursor:pointer}
+.tolt input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.tolt:hover{border-color:var(--piros)}.tolt:has(:focus-visible){outline:3px solid var(--piros);outline-offset:2px}
+.pipa{display:flex;gap:10px;align-items:center;min-height:44px}.pipa input{width:22px;height:22px;accent-color:var(--piros);margin:0}
+.csuszka{display:grid;grid-template-columns:1fr auto;align-items:center}
+.csuszka output{font-variant-numeric:tabular-nums}
+.csuszka input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--piros);margin:0}
+.reszek{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:10px 0}.reszek label{display:flex;align-items:center;gap:8px;line-height:1.15;font-size:15px}.reszek input{flex:none;width:44px!important;height:40px!important}.reszek small{display:block;color:var(--halk);font-size:13px}
+.szinek{display:flex;gap:20px;flex-wrap:wrap}.szinek label{display:flex;align-items:center;gap:10px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--vonal);border-radius:10px;background:none;padding:4px;cursor:pointer}
+.ment{position:sticky;bottom:0;z-index:1;background:var(--bg);margin:0 -8px;padding:14px 8px 16px;border-top:1px solid var(--vonal);display:grid;gap:8px}
+.gombok{display:flex;gap:8px}.gombok button{padding:0 14px}
+button{min-height:48px;border-radius:12px;border:1px solid var(--vonal);background:none;padding:0 18px;font-weight:600;cursor:pointer}
+button.fo{background:var(--piros);color:var(--pirosra);border-color:transparent;flex:1}
+button:disabled{opacity:.5;cursor:default}
+.ment p,.sugo{margin:0;color:var(--halk);font-size:14px}
+details summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details summary::after{content:"+";margin-left:auto;font-size:22px}details[open] summary::after{content:"–"}
+details>div{display:grid;gap:12px;padding-bottom:4px}
+
+/* ---- program: fejléc, sávok, ablakok, termékkép ---- */
+body{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100vh;overflow:hidden;user-select:none}
+input,textarea{user-select:text}
+.fej{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--vonal)}
+.fej h1{font-size:26px;padding-top:4px;margin-right:auto}.fej .valt{width:300px}.fej button{min-height:44px}
+.sav{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--piros);color:var(--pirosra)}
+.sav p{margin:0 auto 0 0}.sav button{min-height:40px;border-color:currentColor}.sav button.fo{background:var(--pirosra);color:var(--piros);flex:none}
+.panel{padding-top:16px}
+.fo2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fo2 button{padding:0 6px}
+.ajandek i img{height:46px;max-width:100%;object-fit:contain;display:block;margin:auto}
+.sorgomb{display:flex;gap:8px;flex-wrap:wrap}.sorgomb button{min-height:44px;padding:0 12px;flex:1;min-width:max-content}
+.hatterek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.hatterek button{min-height:44px;padding:0;border-radius:10px;font-size:20px}.hatterek [aria-pressed=true]{outline:3px solid var(--piros);outline-offset:1px}
+.sakk{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/14px 14px!important}
+.keret{position:absolute;box-shadow:0 0 0 4000px #0008;outline:2px solid #fff;pointer-events:none}
+body.foto .panel>:not(.fotos){display:none!important}body.foto .adat{display:none}body:not(.foto) .csakfoto{display:none!important}
+body.foto .ment>:not(.csakfoto):not(#allapotsor){display:none!important}
+.allapotsor{display:flex;gap:8px;align-items:center}.allapotsor p{margin-right:auto;overflow-wrap:anywhere}.allapotsor button{min-height:36px;padding:0 10px;font-size:14px;flex:none}
+dialog{border:1px solid var(--vonal);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px 24px;width:min(460px,92vw)}
+dialog::backdrop{background:#0007}dialog h2{font:700 24px/1.15 "Baloo 2",Figtree,sans-serif;margin:0 0 8px}dialog p{margin:0 0 12px}dialog .gombok{justify-content:flex-end;margin-top:16px}dialog button.fo{flex:none}
+.beall{display:grid;gap:14px}.beall code{display:block;font:14px/1.4 Figtree,sans-serif;color:var(--halk);overflow-wrap:anywhere}
+.ures{border:2px dashed var(--vonal);border-radius:12px;padding:18px 14px;text-align:center;color:var(--halk);font-size:14px}
+@media(max-width:1050px){.app{grid-template-columns:minmax(0,1fr) 360px}.panel{padding-left:16px;padding-right:16px}}

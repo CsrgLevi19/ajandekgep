@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>Ajándékgép</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="stilus.css">
+</head><body>
+<header class="fej"><h1>Ajándékgép</h1><div class="valt" role="group" aria-label="Nézet"><label><input type="radio" name="nezet" id="v-szerk" value="szerk" checked>Szerkesztés</label><label><input type="radio" name="nezet" id="v-foto" value="foto">Termékkép</label></div><button type="button" id="hozzaad">Modell vagy ajándék hozzáadása</button><button type="button" id="beall-gomb">Beállítások</button></header>
+<div class="sav" id="sav" hidden><p id="sav-szoveg"></p><button type="button" class="fo" id="sav-most">Frissítés most</button><button type="button" id="sav-kesobb">Később</button></div>
+<main class="app">
+<section class="szinpad" id="szinpad" aria-label="3D nézet"><canvas id="vaszon"></canvas><div class="keret csakfoto" id="keret"></div>
+<div class="nezo" id="nezo" hidden><button type="button" id="n-a">Egyik név</button><button type="button" id="n-b">Másik név</button></div><div class="paletta" id="paletta" role="group" aria-label="Színek: húzd a modell egy részére, vagy koppints a színre, aztán a részre"></div><p class="reszcim" id="reszcim" hidden></p><div class="adat"><p id="meret" aria-live="polite">Betöltés…</p><p id="baj" role="status" hidden></p></div></section>
+<form class="panel" id="urlap">
+<fieldset class="valt" aria-label="Mennyi készüljön"><label><input type="radio" name="mennyi" id="m-egy" value="egy" checked>Egy név</label><label><input type="radio" name="mennyi" id="m-lista" value="lista">Névlista</label></fieldset>
+<div class="mezok"><label id="d-nev"><span class="cim" id="c-nev">Név</span><input type="text" id="nev" maxlength="40" value="Zsófi" autocomplete="off" spellcheck="false"></label>
+<label id="d-lista" hidden><span class="cim">Nevek, soronként egy</span><textarea id="lista" spellcheck="false" maxlength="3000" aria-describedby="lista-sugo">Zsófi
+Gergő
+Anna
+Márton
+Lili
+Őzike
+Balázs
+Kincső</textarea><span class="sugo" id="lista-sugo"></span></label></div>
+<fieldset class="fotos"><legend id="c-galeria">Mi legyen az ajándék?</legend><div class="valt" id="csoportok"><label><input type="radio" name="csop" id="c-kulcs" value="kulcs" checked>Kulcsra</label><label><input type="radio" name="csop" id="c-otthon" value="otthon">Otthonra</label><label><input type="radio" name="csop" id="c-unnep" value="unnep">Ünnepre</label><label><input type="radio" name="csop" id="c-figura" value="figura">Figurák</label><label><input type="radio" name="csop" id="c-ter" value="ter">Térbeli</label><label><input type="radio" name="csop" id="c-sajat" value="sajat">Saját</label></div><div class="ajandek" id="ajandek"></div>
+<div class="ures" id="ures" hidden>Még nincs saját modelled. Húzz az ablakba egy STL-, 3MF- vagy OBJ-fájlt.</div>
+<div class="sorgomb" id="d-kezel" hidden><button type="button" id="atnevez">Átnevezés</button><button type="button" id="eltavolit">Eltávolítás</button></div></fieldset>
+<fieldset id="d-felirat"><legend>Név a modellen</legend><div class="valt"><label><input type="radio" name="felirat" id="fe-nincs" value="nincs" checked>Nincs rajta</label><label><input type="radio" name="felirat" id="fe-van" value="van">Rajta van</label></div></fieldset>
+<fieldset id="d-allas" class="fotos"><legend>A modell állása</legend><div class="sorgomb"><button type="button" data-all="x">Dönt előre</button><button type="button" data-all="y">Dönt oldalra</button><button type="button" data-all="z">Fordít</button><button type="button" data-all="">Eredeti</button></div></fieldset>
+<div class="mezok" id="d-tobbi"><label id="d-s2"><span class="cim" id="c-s2"></span><input type="text" id="s2" maxlength="40" autocomplete="off" spellcheck="false"></label>
+<label id="d-s3"><span class="cim" id="c-s3"></span><input type="text" id="s3" maxlength="40" autocomplete="off" spellcheck="false"></label>
+<p class="sugo" id="tipp" hidden></p></div>
+<div class="fajl" id="d-foto"><label class="tolt"><input type="file" id="foto" accept="image/*">Fénykép betöltése</label><p class="sugo" id="foto-nev">Világos, kontrasztos fotó a legjobb. Hengerhez fekvő, széles kép illik.</p></div>
+<div class="fajl" id="d-hang"><label class="tolt"><input type="file" id="hang" accept="audio/*,.m4a,.mp3,.wav,.ogg">Hangfelvétel betöltése</label><p class="sugo" id="hang-nev">Például egy kimondott „Szeretlek”. Felvétel nélkül a névből készül a hullám.</p></div>
+<fieldset id="d-stil"><legend>Forma</legend><div class="valt"><label><input type="radio" name="stil" id="st-a" value="a" checked><span></span></label><label><input type="radio" name="stil" id="st-b" value="b"><span></span></label><label><input type="radio" name="stil" id="st-c" value="c"><span></span></label></div></fieldset>
+<fieldset id="d-alak"><legend>Alak</legend><div class="valt"><label><input type="radio" name="alak" id="a-kor" value="kor" checked>Kör</label><label><input type="radio" name="alak" id="a-hullam" value="hullam">Hullámos</label><label><input type="radio" name="alak" id="a-sziv" value="sziv">Szív</label></div></fieldset>
+<fieldset id="d-betu"><legend>Betűtípus</legend><div class="betuk" id="betuk"></div></fieldset>
+<fieldset id="d-jel"><legend>Jel</legend><div class="jelek" id="jelek"></div>
+<div class="fajl" id="d-kep"><label class="tolt"><input type="file" id="kep" accept="image/*">Kép vagy logó betöltése</label><p class="sugo" id="kep-nev">Egyszerű, kontrasztos kép kell: logó, sziluett vagy vonalrajz.</p><div id="kep-all" hidden><label class="csuszka"><span>Mennyi legyen sötét</span><output id="o-kuszob"></output><input type="range" id="kuszob" min="10" max="245" step="5" value="130"></label><label class="pipa"><input type="checkbox" id="fordit">Világos rész legyen a minta</label></div></div></fieldset>
+<fieldset id="d-mod"><legend>Betűk</legend><div class="valt"><label><input type="radio" name="mod" id="b-ki" value="kiemelt" checked>Kiemelkednek</label><label><input type="radio" name="mod" id="b-be" value="mely">Bemélyednek</label></div></fieldset>
+<fieldset id="d-perem"><legend>Perem</legend><div class="valt"><label><input type="radio" name="perem" id="p-van" value="van" checked>Kiemelt perem</label><label><input type="radio" name="perem" id="p-nincs" value="nincs">Perem nélkül</label></div></fieldset>
+<fieldset id="d-kar"><legend>Lyuk helye</legend><div class="valt"><label><input type="radio" name="kar" id="k-bal" value="bal" checked>Bal oldalt</label><label><input type="radio" name="kar" id="k-fel" value="felul">Felül</label><label><input type="radio" name="kar" id="k-ketto" value="ketto">Két oldalt</label><label><input type="radio" name="kar" id="k-nincs" value="nincs">Nincs</label></div></fieldset>
+<fieldset class="csakfoto fotos" id="d-nezetek"><legend>Nézet</legend><div class="sorgomb" id="nezetek"></div><div class="valt" style="margin-top:8px"><label><input type="radio" name="fallas" id="fa-fekvo" value="fekvo" checked>Fektetve</label><label><input type="radio" name="fallas" id="fa-allo" value="allo">Felállítva</label></div></fieldset>
+<fieldset class="csakfoto fotos"><legend>Háttér</legend><div class="hatterek" id="hatterek"></div><label class="pipa"><input type="checkbox" id="f-atmenet">Lágy színátmenet</label><label class="pipa"><input type="checkbox" id="f-arnyek" checked>Árnyék a tárgy alatt</label></fieldset>
+<fieldset class="csakfoto fotos"><legend>Képarány</legend><div class="valt"><label><input type="radio" name="farany" value="1" id="fr-1" checked>1:1</label><label><input type="radio" name="farany" value="0.8" id="fr-2">4:5</label><label><input type="radio" name="farany" value="1.3333" id="fr-3">4:3</label><label><input type="radio" name="farany" value="1.7778" id="fr-4">16:9</label></div></fieldset>
+<fieldset class="csakfoto fotos"><legend>A kép hosszabb oldala</legend><div class="valt"><label><input type="radio" name="fmeret" value="1000" id="fm-1">1000 px</label><label><input type="radio" name="fmeret" value="1600" id="fm-2" checked>1600 px</label><label><input type="radio" name="fmeret" value="2400" id="fm-3">2400 px</label></div></fieldset>
+<div class="mezok csakfoto fotos"><label class="csuszka"><span class="cim">Üres hely a tárgy körül</span><output id="o-f-margo"></output><input type="range" id="f-margo" min="2" max="35" step="1" value="12"></label><label class="csuszka"><span class="cim">Fényerő</span><output id="o-f-feny"></output><input type="range" id="f-feny" min="50" max="160" step="5" value="100"></label><label class="csuszka"><span class="cim">Csillogás</span><output id="o-f-csill"></output><input type="range" id="f-csill" min="0" max="100" step="5" value="40"></label></div>
+<fieldset id="d-szin" class="fotos"><legend>Színek</legend><p class="sugo">Húzz egy színt a modellre, vagy koppints a színre, aztán a modell részére.</p>
+<div class="valt"><label><input type="radio" name="hatas" id="h-resz" value="resz" checked>Az egész rész</label><label><input type="radio" name="hatas" id="h-egy" value="egy">Csak egy darab</label></div>
+<div class="reszek" id="reszek"></div>
+<div class="gombok"><button type="button" id="vissza" disabled>Visszavonás</button><button type="button" id="szinalap">Eredeti színek</button></div>
+<details><summary>Alapszínek minden ajándékhoz</summary><div class="szinek"><label><input type="color" id="szin1" value="#c71f37">Talp</label><label><input type="color" id="szin2" value="#fff4e6">Betű</label></div></details></fieldset>
+<label class="csuszka" id="d-meret"><span class="cim" id="c-meret">Tárgy szélessége</span><output id="o-meret"></output><input type="range" id="meret" min="30" max="225" step="1" value="80"></label>
+<div class="mezok" id="d-hely"><label class="csuszka"><span class="cim">Balra, jobbra</span><output id="o-px"></output><input type="range" id="px" min="-50" max="50" step="1" value="0"></label><label class="csuszka"><span class="cim">Le, fel</span><output id="o-py"></output><input type="range" id="py" min="-50" max="50" step="1" value="0"></label><label class="csuszka"><span class="cim">Elforgatás</span><output id="o-forg"></output><input type="range" id="forg" min="-180" max="180" step="5" value="0"></label></div>
+<label class="csuszka" id="d-hossz"><span class="cim">Magasság</span><output id="o-hossz"></output><input type="range" id="hossz" min="15" max="220" step="1" value="40"></label>
+<label class="csuszka" id="d-valt"><span class="cim">Változat</span><output id="o-valt"></output><input type="range" id="valt" min="1" max="30" step="1" value="1"></label>
+<label class="csuszka" id="d-magas"><span class="cim">Betűmagasság</span><output id="o-magas"></output><input type="range" id="magas" min="3" max="60" step="1" value="16"></label>
+<details id="tobb"><summary>Vastagság és szegély</summary><div>
+<label class="csuszka" id="d-talpV"><span id="c-talpV">Talp vastagsága</span><output id="o-talpV"></output><input type="range" id="talpV" min="0.8" max="20" step="0.2" value="3"></label>
+<label class="csuszka" id="d-betuV"><span id="c-betuV">Betű kiemelkedése</span><output id="o-betuV"></output><input type="range" id="betuV" min="0.4" max="5" step="0.2" value="1.6"></label>
+<label class="csuszka" id="d-szegely"><span>Szegély a betűk körül</span><output id="o-szegely"></output><input type="range" id="szegely" min="1" max="8" step="0.5" value="2.5"></label>
+<label class="csuszka" id="d-sarok"><span>Sarok lekerekítése</span><output id="o-sarok"></output><input type="range" id="sarok" min="0.5" max="15" step="0.5" value="4"></label>
+<label class="csuszka" id="d-lyuk"><span>Lyuk átmérője</span><output id="o-lyuk"></output><input type="range" id="lyuk" min="3" max="10" step="0.5" value="5"></label>
+</div></details>
+<button type="button" id="g-mind" disabled>Minden ajándék ezzel a névvel, ZIP</button>
+<button type="button" id="alap">Az ajándék alapbeállításai</button>
+<div class="ment fotos"><button type="button" class="fo" id="g-bambu" disabled>Megnyitás a Bambu Studióban</button><div class="fo2"><button type="button" id="g-3mf" disabled>3MF</button><button type="button" id="g-masik" disabled>STL</button><button type="button" id="g-kep" disabled>Termékkép</button></div><p id="uzenet"></p>
+<button type="button" class="fo csakfoto" id="g-kepment" disabled>Kép mentése</button><div class="fo2 csakfoto" style="grid-template-columns:1fr 1fr"><button type="button" id="g-kepmind" disabled>Mind az 5 nézet</button><div class="valt"><label><input type="radio" name="fform" id="ff-jpg" value="jpeg" checked>JPG</label><label><input type="radio" name="fform" id="ff-png" value="png">PNG</label></div></div>
+<div class="allapotsor" id="allapotsor"><p id="allapot" role="status" hidden></p><button type="button" id="mutasd" hidden>Mappa</button></div></div>
+</form></main>
+<dialog id="ablak"><h2 id="ab-cim"></h2><p id="ab-szoveg"></p><input type="text" id="ab-mezo" maxlength="60" hidden><div class="gombok"><button type="button" id="ab-megse">Mégse</button><button type="button" class="fo" id="ab-ok"></button></div></dialog>
+<dialog id="beall"><h2>Beállítások</h2><div class="beall"><div><b>Modellek és ajándékok helye</b><code id="be-mappa"></code><div class="sorgomb"><button type="button" id="be-nyit">Megnyitás</button><button type="button" id="be-valaszt">Másik mappa</button></div></div><p class="sugo">Ha a Google Drive-odon választasz mappát, a saját modelljeid minden gépeden ott lesznek.</p><div><b>Verzió</b><code id="be-verzio"></code><button type="button" id="be-friss">Frissítés keresése</button></div></div><div class="gombok"><button type="button" class="fo" id="be-bezar">Kész</button></div></dialog>
+<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="lib/clipper.js"></script><script src="lib/jszip.min.js"></script><script src="lib/qwebchannel.js"></script>
+<script src="mag.js"></script><script src="hid.js"></script><script src="felulet.js"></script><script src="fotozas.js"></script><script src="konyvtar.js"></script>
+</body></html>
