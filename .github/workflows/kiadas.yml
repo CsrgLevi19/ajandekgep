@@ -52,6 +52,18 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "A lefordított program nem indult el (kód: $($p.ExitCode))" }
           if (-not (Select-String -Path proba.txt -Pattern "AJANDEKGEP-SELFTEST-OK" -Quiet)) { throw "Az indítási próba nem sikerült" }
           Write-Host "Indítási próba rendben"
+      - name: Bezárási próba (nem marad-e futva a háttérben)
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/Ajandekgep/Ajandekgep.exe -ArgumentList "--bezaras-proba" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(90000)) { taskkill /F /T /PID $p.Id; throw "Bezárás után nem lépett ki" }
+          Start-Sleep 8
+          $m = Get-Process Ajandekgep, QtWebEngineProcess -ErrorAction SilentlyContinue
+          if ($m) { $m | Format-Table Id, ProcessName; $m | Stop-Process -Force; throw "Folyamat maradt a háttérben" }
+          Write-Host "Bezárási próba rendben (kód: $($p.ExitCode))"
+          exit $p.ExitCode
       - name: Csomagolás
         shell: pwsh
         run: |
@@ -90,6 +102,12 @@ jobs:
         run: |
           "dist/Ajándékgép.app/Contents/MacOS/Ajandekgep" --selftest | tee proba.txt
           grep -q AJANDEKGEP-SELFTEST-OK proba.txt
+      - name: Bezárási próba
+        timeout-minutes: 4
+        run: |
+          "dist/Ajándékgép.app/Contents/MacOS/Ajandekgep" --bezaras-proba
+          sleep 8
+          if pgrep -fl QtWebEngineProcess; then echo "Folyamat maradt a háttérben"; exit 1; fi
       - name: Aláírás (ad-hoc) és dmg
         run: |
           APP="dist/Ajándékgép.app"

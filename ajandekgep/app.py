@@ -170,6 +170,7 @@ class Ablak(QMainWindow):
 
     def closeEvent(self, e):
         self.beall.setValue("ablak", self.saveGeometry())
+        self.beall.sync()                      # kilépéskor a folyamat azonnal leáll
         super().closeEvent(e)
         self.nezet.setPage(None)               # a lap a profil előtt szűnjön meg
         self.lap.deleteLater()
@@ -182,6 +183,8 @@ def run(app: QApplication, fajlok=()):
         app.setWindowIcon(QIcon(ikon_ut()))
     a = Ablak()
     a.show()
+    if "--bezaras-proba" in sys.argv:          # a kiadás ezzel nézi, hogy bezárás után tényleg kilép-e
+        a.nezet.loadFinished.connect(lambda ok: QTimer.singleShot(4000, a.close))
     if fajlok:
         a.nezet.loadFinished.connect(lambda ok: a.hid.behuz(list(fajlok)))
     return a

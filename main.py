@@ -62,6 +62,23 @@ def _visszaallas(kod):
     _kiurit()
 
 
+def _kilep(kod=0):
+    """Azonnali kilépés, miután minden el lett mentve. Windowson a beépített böngésző
+    leállása beragadhat (os._exit és sys.exit után is), és a program a háttérben maradna."""
+    for f in (sys.stdout, sys.stderr):
+        try:
+            f.flush()
+        except Exception:
+            pass
+    if sys.platform == "win32":
+        import ctypes
+        k = ctypes.WinDLL("kernel32")
+        k.GetCurrentProcess.restype = ctypes.c_void_p
+        k.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
+        k.TerminateProcess(k.GetCurrentProcess(), kod)
+    os._exit(kod)
+
+
 def _selftest():
     """A GitHub-os kiadás ezzel ellenőrzi, hogy a lefordított program elindul-e,
     betölti-e a felületet, és minden ajándékot el tud-e készíteni."""
@@ -96,7 +113,7 @@ def _selftest_futtat():
             print(szoveg, flush=True)
         except Exception:
             pass
-        os._exit(kod)  # a beépített böngésző leállására nem várunk
+        _kilep(kod)
 
     def beragadt():
         if cel:
@@ -139,7 +156,7 @@ def main():
     app = QApplication(sys.argv)
     files = [a for a in sys.argv[1:] if not a.startswith("-")]
     _w = felulet.run(app, files)  # noqa: F841 – az ablaknak élnie kell
-    sys.exit(app.exec())
+    _kilep(app.exec())
 
 
 if __name__ == "__main__":
