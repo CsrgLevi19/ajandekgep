@@ -1,11 +1,13 @@
-## Ajándékgép 1.0.1
+## Ajándékgép 1.0.2
 
-> Új figura: pingvin 7 alkalomra, cserélhető sapkával és tárggyal
+> Sokkal gyorsabb: gépeléskor, listánál és forgatáskor sem akad meg
 
-- Új ajándék a Figurák között: „Pingvin minden alkalomra”
-- 7 kész összeállítás egy kattintással: karácsony, szülinap, Valentin, anyák napja, ballagás, focis, a legjobb
-- 6 fejfedő és 6 tárgy szabadon keverhető, a táblára saját szöveg vagy a kezébe szám kerülhet
-- Összeállításonként négy szín
+- Név írásakor csak a látható fül kis képei frissülnek
+- A lufibetű és a tortadísz többször gyorsabban készül el
+- A már elkészített ajándékok azonnal visszajönnek
+- A hosszú névlista adagokban készül, közben használható a program
+- Folyamatosabb forgatás és színezés, nagy saját modelleknél is
+- Javítva: a kezdőbetűs sütikiszúró szélén néha hibás csorba volt
 
 **Telepítés**
 - Windows: csomagold ki az Ajandekgep-Windows.zip-et, és indítsd el a Telepites.bat-ot.

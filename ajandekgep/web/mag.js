@@ -15,8 +15,10 @@ const Mag = (() => {
   const egyesit = (a, b) => muvelet(CL.ClipType.ctUnion, a, b);
   const kivon = (a, b) => muvelet(CL.ClipType.ctDifference, a, b);
   const metszet = (a, b) => muvelet(CL.ClipType.ctIntersection, a, b);
-  function eltol(p, d) {
-    const o = new CL.ClipperOffset(2, 0.025 * S), ki = new CL.Paths();
+  // turo: az ívek megengedett eltérése mm-ben (nagy eltolásnál nem kell századmilliméteres pontosság)
+  function eltol(p, d, turo = Math.min(.08, Math.max(.025, Math.abs(d) * .008))) {
+    const o = new CL.ClipperOffset(2, turo * S), ki = new CL.Paths();
+    if (p.length) p = CL.Clipper.CleanPolygons(p, Math.max(.005, Math.min(.03, Math.abs(d) * .01)) * S).filter(q => q.length > 2);
     o.AddPaths(p, CL.JoinType.jtRound, CL.EndType.etClosedPolygon);
     o.Execute(ki, d * S);
     return ki;
@@ -70,6 +72,7 @@ const Mag = (() => {
   // Saját kép: szürkeárnyalatból körvonal (marching squares), egységnyi magasra vagy legfeljebb 2,2 szélesre méretezve
   let kepJel = null;
   function kepbol(ertek, w, h, kuszob, fordit) {      // ertek: w*h világosság 0..255
+    forras++;
     const v = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? -1 : (fordit ? ertek[y * w + x] - kuszob : kuszob - ertek[y * w + x]) || .01;
     const ut = new Map(), P = new Map();
     const el = (x0, y0, x1, y1) => { const k = x0 + ',' + y0 + ',' + (x0 === x1 ? 'v' : 'h'), a = v(x0, y0), b = v(x1, y1), t = Math.min(.98, Math.max(.02, a / (a - b))); P.set(k, [x0 + (x1 - x0) * t, -(y0 + (y1 - y0) * t)]); return k; };
@@ -283,8 +286,8 @@ const Mag = (() => {
         talp = eltol([tegla(bb.x0 - e - hely + r, bb.y0 - e + r, bb.x1 + e - r, bb.y1 + e - r)], r);
       } else {
         talp = kulsok(eltol(betu, e));
-        if (b.forma === 'tabla') { const d = doboz(talp); talp = egyesit(talp, [tegla(d.x0, d.y0, d.x1, d.y0 + Math.max(4, b.magas * .22))]); talp = eltol(eltol(talp, b.magas * .2), -b.magas * .2); }
-        for (let z = 1; kulsok(egyesit(talp)).length > 1 && z < 80; z *= 1.5) talp = CL.Clipper.CleanPolygons(eltol(eltol(talp, z), -z), .02 * S);
+        if (b.forma === 'tabla') { const d = doboz(talp); talp = egyesit(talp, [tegla(d.x0, d.y0, d.x1, d.y0 + Math.max(4, b.magas * .22))]); talp = eltol(CL.Clipper.CleanPolygons(eltol(talp, b.magas * .2), .02 * S), -b.magas * .2); }
+        for (let z = 1; kulsok(egyesit(talp)).length > 1 && z < 80; z *= 1.5) talp = CL.Clipper.CleanPolygons(eltol(CL.Clipper.CleanPolygons(eltol(talp, z), .02 * S), -z), .02 * S);
         talp = kulsok(egyesit(talp));
         if (t.palca) {
           const d = doboz(talp), [db, h] = t.palca, w = Math.max(4, b.magas * .2);
@@ -392,13 +395,15 @@ const Mag = (() => {
     }
     return {V, T, r};
   }
-  function terfogat({V, T}) {
+  const TERF = new WeakMap();
+  function terfogat(h, t0 = 0, t1 = h.T.length) {
+    const {V, T} = h, egesz = t0 === 0 && t1 === T.length, e = egesz && T.length > 60000 && TERF.get(h); if (e && e.n === T.length) return e.v;
     let s = 0;
-    for (let i = 0; i < T.length; i += 3) {
-      const [a, b, c] = [T[i] * 3, T[i+1] * 3, T[i+2] * 3];
+    for (let i = t0; i < t1; i += 3) {
+      const a = T[i] * 3, b = T[i+1] * 3, c = T[i+2] * 3;
       s += V[a] * (V[b+1] * V[c+2] - V[b+2] * V[c+1]) - V[a+1] * (V[b] * V[c+2] - V[b+2] * V[c]) + V[a+2] * (V[b] * V[c+1] - V[b+1] * V[c]);
     }
-    return Math.abs(s) / 6;
+    s = Math.abs(s) / 6; if (egesz && T.length > 60000) TERF.set(h, {n: T.length, v: s}); return s;
   }
   const osszefuz = (a, b) => ({V: a.V.concat(b.V), T: a.T.concat(b.T.map(i => i + a.V.length / 3)), r: rr(a).concat(rr(b).map(q => ({...q, a: q.a + a.T.length / 3, b: q.b + a.T.length / 3})))});
   const alapoz = (talp, felso) => { talp.r = rr(talp).map(q => ({...q, nev: q.nev || 'Talp', alap: 0})); felso.r = rr(felso).map(q => ({...q, nev: q.nev || 'Felirat', alap: 1})); };
@@ -514,14 +519,18 @@ const Mag = (() => {
     allCache = {k, a: m, m: keretbe({V, T: m.T, r: m.r, nev: m.nev})}; return allCache.m;
   }
   function felszin(modell, pontok) {         // a modell legfelső felülete a megadott pontokban
-    const {V, T} = modell, z = pontok.map(() => -1);
+    const {V, T} = modell, n = pontok.length, X = Float64Array.from(pontok, p => p[0]), Y = Float64Array.from(pontok, p => p[1]), z = Array(n).fill(-1);
+    let px0 = 1/0, px1 = -1/0, py0 = 1/0, py1 = -1/0; for (let j = 0; j < n; j++) { px0 = Math.min(px0, X[j]); px1 = Math.max(px1, X[j]); py0 = Math.min(py0, Y[j]); py1 = Math.max(py1, Y[j]); }
     for (let i = 0; i < T.length; i += 3) {
-      const a = T[i] * 3, b = T[i+1] * 3, c = T[i+2] * 3, ax = V[a], ay = V[a+1], bx = V[b], by = V[b+1], cx = V[c], cy = V[c+1], D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
-      if (Math.abs(D) < 1e-9) continue;
+      const a = T[i] * 3, b = T[i+1] * 3, c = T[i+2] * 3, ax = V[a], bx = V[b], cx = V[c]; if ((ax < px0 && bx < px0 && cx < px0) || (ax > px1 && bx > px1 && cx > px1)) continue;
+      const ay = V[a+1], by = V[b+1], cy = V[c+1]; if ((ay < py0 && by < py0 && cy < py0) || (ay > py1 && by > py1 && cy > py1)) continue;
+      const D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy); if (D < 1e-9 && D > -1e-9) continue;
       const x0 = Math.min(ax, bx, cx), x1 = Math.max(ax, bx, cx), y0 = Math.min(ay, by, cy), y1 = Math.max(ay, by, cy);
-      for (let j = 0; j < pontok.length; j++) { const [x, y] = pontok[j]; if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+      for (let j = 0; j < n; j++) {
+        const x = X[j], y = Y[j]; if (x < x0 || x > x1 || y < y0 || y > y1) continue;
         const u = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / D, w = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / D; if (u < -1e-6 || w < -1e-6 || u + w > 1.000001) continue;
-        z[j] = Math.max(z[j], u * V[a+2] + w * V[b+2] + (1 - u - w) * V[c+2]); }
+        z[j] = Math.max(z[j], u * V[a+2] + w * V[b+2] + (1 - u - w) * V[c+2]);
+      }
     }
     return z;
   }
@@ -542,7 +551,7 @@ const Mag = (() => {
   function regisztral(def, epit) {
     if (!def || !/^[a-z0-9_-]{2,40}$/i.test(def.id || '') || typeof epit !== 'function') throw Error('Hibás sablon: hiányzik az azonosító vagy az építő függvény.');
     if (TERMEK.some(t => t.id === def.id && !t.csomag)) throw Error(`Már van beépített ajándék ezzel az azonosítóval: ${def.id}`);
-    modellElvesz(def.id); const cs = CSOPORT[def.csoport] ? def.csoport : 'ter';
+    forras++; modellElvesz(def.id); const cs = CSOPORT[def.csoport] ? def.csoport : 'ter';
     TERMEK.push({mezok: [['Név']], csuszkak: {}, van: ['font', 'jel'], rend: [[0, 1]], ...def, csoport: cs, ter: true, csomag: true, alap: {...KOZOS, ...def.alap}});
     if (!CSOPORT[cs].includes(def.id)) CSOPORT[cs].push(def.id);
     TERBELI[def.id] = (m, b) => epit(m, b, ESZKOZ); if (def.ikon) CSOMAGIKON[def.id] = def.ikon;
@@ -792,10 +801,11 @@ const Mag = (() => {
       u = egyesit(u, [CL.Clipper.Orientation(hid) ? hid : hid.reverse()]);
     }
     u = CL.Clipper.CleanPolygons(u, .02 * S).filter(p => p.length > 2);
-    let lo = 0, hi = b.magas; for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; eltol(u, -k).length ? lo = k : hi = k; }
-    const D = lo * .98, a0 = Math.min(1.4, H * .15), n = Math.round(H / .4); let ki = ures;
+    const tiszta = (q, t) => CL.Clipper.CleanPolygons(q, t * S).filter(p => p.length > 2);
+    let lo = 0, fogy = tiszta(u, .06); for (let l = b.magas * .06; l > b.magas * .0015;) { const q = tiszta(eltol(fogy, -l, .06), .03); if (q.length) { fogy = q; lo += l; } else l /= 2; }   // apró lépésekben, mert egy nagy eltolás lassú
+    const D = lo * .98, a0 = Math.min(1.4, H * .15), n = Math.round(H / .4); let ki = ures, elo = u, eld = 0;
     for (let i = 0; i < n; i++) {
-      const z = (i + .5) * H / n, d = z < a0 ? .9 * (1 - z / a0) ** 1.5 : D * (1 - Math.sqrt(Math.max(0, 1 - ((z - a0) / (H - a0)) ** 2))), q = CL.Clipper.CleanPolygons(d > .02 ? eltol(u, -d) : u, .035 * S).filter(p => p.length > 2);
+      const z = (i + .5) * H / n, d = z < a0 ? .9 * (1 - z / a0) ** 1.5 : D * (1 - Math.sqrt(Math.max(0, 1 - ((z - a0) / (H - a0)) ** 2))), q = d <= .02 ? tiszta(u, .035) : z < a0 ? tiszta(eltol(u, -d, .05), .035) : d - eld < .02 ? elo : tiszta(eltol(elo, eld - d, .03), .02); if (z >= a0 && d > .02 && q !== elo) { elo = q; eld = d; }
       if (q.length) ki = {V: ki.V, T: ki.T, r: [...(ki.r || []), test(q, i * H / n - (i ? .015 : 0), (i + 1) * H / n)]};
     }
     const V = [], T = []; for (const q of ki.r) { const o = V.length / 3; for (const v of q.V) V.push(v); for (const t of q.T) T.push(t + o); }
@@ -894,7 +904,8 @@ const Mag = (() => {
     if (b.stil === 'a') u = jelUtak(jel, 10); else if (b.stil === 'b') u = kezdo(m, b); else { const q = sorUtak(b.font, m[0].trim(), 10); u = q.u; hianyzik = q.hianyzik; }
     if (!u.length) return null;
     u = kozepre(u, b.meret - 9, 200); const g = b.stil === 'c' ? (doboz(u).y1 - doboz(u).y0) * .07 : .6; u = kulsok(eltol(u, g));
-    for (let z = 1; kulsok(u).length > 1 && z < 60; z *= 1.5) u = kulsok(eltol(eltol(u, z), -z));
+    const zar = z => { u = kulsok(eltol(eltol(u, z), -z)); }; let z = 1; for (; kulsok(u).length > 1 && z < 60; z *= 1.5) zar(z);
+    if (z > 1 && b.stil === 'b') for (let i = 0; i < 5 && kulsok(eltol(u, -3.2)).length > 1; i++) zar(z *= 1.4);   // az ékezet nyaka ne legyen törékeny
     const nyit = eltol(eltol(u, -1.6), 1.6); if (kulsok(nyit).length === 1) u = nyit;      // hegyes csúcsok lekerekítése
     u = CL.Clipper.CleanPolygons(kulsok(eltol(eltol(u, .8), -.8)), .03 * S).filter(p => p.length > 2).map(q => q.map(e => ({X: -e.X, Y: e.Y})).reverse());   // tükrözve: a süti lesz jó állású
     const H = b.hossz, gy = (k, z0, z1) => test(CL.Clipper.CleanPolygons(kivon(eltol(u, k), u), .01 * S).filter(p => p.length > 2), z0, z1);
@@ -1221,7 +1232,17 @@ const Mag = (() => {
   // Ezt kapják a csomagban érkező ajándékok építő függvényei
   const ESZKOZ = {test, esztergal, gyuru, palast, palastok, korpalast, korbe, lemez, gombo, folt, simit, beleir, allo, hosszan, lathe, talpNev, cserep, tolva, atfordit, mozdit, resz, sokbol, osszefuz, rendez, kesz3d, igazit, blokk, valogat, sorUtak, kozepre, kezdo, teljes, mozgat, eltol, egyesit, kivon, metszet, kulsok, kor, tegla, sokszog, mm, doboz, korsor, veletlen, vanJel, jelUtak, szivForma, ures: () => ({V: [], T: []})};
 
+  // A már elkészített darabok megmaradnak (legfeljebb 6 millió háromszög), így visszaváltáskor és listánál nem kell újraszámolni.
+  const KESZ = new Map(); let keszDb = 0, forras = 0;
+  function kulcsa(mezok, b) { const t = termek(b.forma), {szin: _s, ...q} = b; if (b.forma === 'doboz') q.szin = b.szin; return JSON.stringify([forras, mezok.slice(0, t.mezok.length), q]); }
   function darab(mezok, b) {
+    if (modellek.has(b.forma)) return ujDarab(mezok, b);
+    const k = kulcsa(mezok, b); let e = KESZ.get(k);
+    if (e) KESZ.delete(k); else { const d = ujDarab(mezok, b); e = {d, n: d ? (d.talp.T.length + d.felso.T.length) / 3 + 500 : 500}; keszDb += e.n; }
+    KESZ.set(k, e); for (const [r, q] of KESZ) { if (keszDb < 6e6 || r === k) break; KESZ.delete(r); keszDb -= q.n; }
+    return e.d;
+  }
+  function ujDarab(mezok, b) {
     if (modellek.has(b.forma)) return modellre(mezok, b);
     if (TERBELI[b.forma]) return TERBELI[b.forma](mezok, b);
     const f = formak(mezok, b);
@@ -1268,12 +1289,14 @@ const Mag = (() => {
     return [...cs.values()];
   }
   // Színenkénti anyag, és hogy AMS nélkül, magasság szerinti filamentcserével nyomtatható-e
+  const STAT = new WeakMap();
   function osszesito(d, szin) {
     const by = new Map(), g = new Map();
-    for (const h of [d.talp, d.felso]) for (const q of rr(h)) {
-      let a = 1/0, z = -1/0; for (let i = q.a * 3; i < q.b * 3; i++) { const v = h.V[h.T[i] * 3 + 2]; if (v < a) a = v; if (v > z) z = v; }
+    for (const h of [d.talp, d.felso]) for (const [i, q] of rr(h).entries()) {
+      let st = STAT.get(h); if (!st || st.n !== h.T.length) STAT.set(h, st = {n: h.T.length, r: []});
+      const {a, z, t} = st.r[i] ||= (() => { let a = 1/0, z = -1/0; for (let i = q.a * 3; i < q.b * 3; i++) { const v = h.V[h.T[i] * 3 + 2]; if (v < a) a = v; if (v > z) z = v; } return {a, z, t: terfogat(h, q.a * 3, q.b * 3)}; })();
       const c = szin(q).toUpperCase(), k = c + '|' + q.nev, e = by.get(k); e ? (e.a = Math.min(e.a, a), e.z = Math.max(e.z, z)) : by.set(k, {a, z, c, nev: q.nev});
-      g.set(c, (g.get(c) || 0) + terfogat({V: h.V, T: h.T.slice(q.a * 3, q.b * 3)}) / 1000 * 1.24);
+      g.set(c, (g.get(c) || 0) + t / 1000 * 1.24);
     }
     const m = [...by.values()].sort((p, q) => p.a - q.a || p.z - q.z), cserek = []; let utk = null;
     for (let i = 0; i < m.length && !utk; i++) for (let j = i + 1; j < m.length; j++) if (m[i].c !== m[j].c && Math.min(m[i].z, m[j].z) - Math.max(m[i].a, m[j].a) > .35) { utk = [m[i], m[j]]; break; }
@@ -1319,6 +1342,6 @@ const Mag = (() => {
     const f = fontok[id], s = sor(f, szoveg);
     return `<svg viewBox="-20 -1000 ${Math.max(s.szeles, 300) + 60} 1360" aria-hidden="true"><g transform="scale(1 -1)">${s.betuk.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g></svg>`;
   }
-  return {szine, osszesito, get foto() { return foto; }, set foto(f) { foto = f; }, get hang() { return hang; }, set hang(h) { hang = h; }, CSOPORT, kepbol, get kepJel() { return kepJel; }, set kepJel(k) { kepJel = k; }, modellOlvas, modellFelvesz, modellElvesz, modellek, regisztral, vanJel, TERMEK, KOZOS, termek, jelSvg, kepSvg, fontokBe(l) { fontok = Object.fromEntries(l.map(f => [f.id, f])); }, darab, talcak, haromMf, stl, mintaSvg};
+  return {szine, osszesito, get foto() { return foto; }, set foto(f) { foto = f; forras++; }, get hang() { return hang; }, set hang(h) { hang = h; forras++; }, CSOPORT, kepbol, get kepJel() { return kepJel; }, set kepJel(k) { kepJel = k; forras++; }, modellOlvas, modellFelvesz, modellElvesz, modellek, regisztral, vanJel, TERMEK, KOZOS, termek, jelSvg, kepSvg, fontokBe(l) { fontok = Object.fromEntries(l.map(f => [f.id, f])); }, darab, talcak, haromMf, stl, mintaSvg};
 })();
 if (typeof module !== 'undefined') module.exports = Mag;
