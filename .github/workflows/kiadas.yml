@@ -129,20 +129,14 @@ jobs:
           path: kiadas/Ajandekgep-Mac.dmg
 
   release:
-    needs: [windows, mac]
-    if: ${{ !cancelled() && needs.windows.result == 'success' }}
+    needs: [windows]        # a Mac-telepítő külön kerül fel (mac_kiadas), a Windows nem vár rá
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          path: letoltott
-      - name: Fájlok összeválogatása
-        run: |
-          mkdir -p kiadas
-          cp letoltott/windows/Ajandekgep-Windows.zip kiadas/
-          if [ -f letoltott/mac/Ajandekgep-Mac.dmg ]; then cp letoltott/mac/Ajandekgep-Mac.dmg kiadas/; else echo "::warning::A Mac-build nem készült el, csak Windows + forrás kerül ki."; fi
-          ls -l kiadas
+          name: windows
+          path: kiadas
       - name: Kódcsomag + frissítésleíró
         run: python3 tools/frissites_csomag.py kiadas
       - name: Forráskód-zip
@@ -154,10 +148,26 @@ jobs:
           TAG="v$(sed -n 's/^VERZIO = "\(.*\)"/\1/p' ajandekgep/__init__.py)"
           NOTES="Ajándékgép ${TAG#v}"
           [ -f KIADAS.md ] && NOTES="$(cat KIADAS.md)"
-          FILES=$(ls kiadas/*.zip kiadas/*.dmg kiadas/*.json 2>/dev/null)
+          FILES=$(ls kiadas/*.zip kiadas/*.json)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
             gh release edit "$TAG" --title "Ajándékgép ${TAG#v}" --notes "$NOTES" --latest
           else
             gh release create "$TAG" --target "$GITHUB_SHA" $FILES --title "Ajándékgép ${TAG#v}" --notes "$NOTES" --latest
           fi
+
+  mac_kiadas:
+    needs: [mac, release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+          path: kiadas
+      - name: Mac-telepítő hozzáadása a kiadáshoz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(sed -n 's/^VERZIO = "\(.*\)"/\1/p' ajandekgep/__init__.py)"
+          gh release upload "$TAG" kiadas/Ajandekgep-Mac.dmg --clobber
