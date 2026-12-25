@@ -43,6 +43,19 @@ def ikon_ut() -> str:
     return ""
 
 
+def naplo(szoveg: str):
+    """Hibakereséshez: a hibakimenetre, önellenőrzéskor a próba fájljába is."""
+    try:
+        if sys.stderr:
+            print(szoveg, file=sys.stderr, flush=True)
+    except Exception:
+        pass
+    cel = os.environ.get("AJANDEKGEP_SELFTEST_FILE")
+    if cel and "--selftest" in sys.argv:
+        with open(cel, "a", encoding="utf-8") as f:
+            f.write(szoveg + "\n")
+
+
 class Kiszolgalo(QWebEngineUrlSchemeHandler):
     """ajandek://app/…  → a felület fájljai;  ajandek://app/adat/…  → az adatmappa Modellek és Sablonok része."""
 
@@ -77,7 +90,7 @@ class Lap(QWebEnginePage):
 
     def javaScriptConsoleMessage(self, szint, uzenet, sor, forras):
         if szint != QWebEnginePage.JavaScriptConsoleMessageLevel.InfoMessageLevel or os.environ.get("AJANDEKGEP_NAPLO"):
-            print(f"[{Path(forras).name}:{sor}] {uzenet}", file=sys.stderr)
+            naplo(f"[{Path(forras).name}:{sor}] {uzenet}")
 
 
 class Nezet(QWebEngineView):
@@ -149,6 +162,9 @@ class Ablak(QMainWindow):
     def _osszeomlott(self, allapot, kod):
         if allapot == QWebEnginePage.RenderProcessTerminationStatus.NormalTerminationStatus:
             return
+        if "--selftest" in sys.argv:           # próba közben ne várjon kattintásra
+            naplo(f"A böngészőmotor leállt: {allapot} kód={kod}")
+            return
         QMessageBox.warning(self, "Ajándékgép", "A 3D nézet leállt (talán túl nagy volt egy modell). Újratöltöm.")
         self.nezet.reload()
 
@@ -180,7 +196,9 @@ def onellenorzes(app: QApplication, ido=150) -> dict:
         ki.update(json.loads(s))
         hurok.quit()
     a.hid.proba_vege = vege
+    a.nezet.loadFinished.connect(lambda ok: naplo(f"Felület betöltve: {ok}"))
     a.show()
+    naplo("Ablak megnyitva")
     QTimer.singleShot(ido * 1000, hurok.quit)
     hurok.exec()
     a.close()

@@ -83,18 +83,35 @@ def _selftest():
 def _selftest_futtat():
     """Önellenőrzés; az eredményt kiírja és (ha kérik) fájlba is menti, mert az ablakos
     Windows-programnak nincs konzolja. Hibánál nem dob fel ablakot, csak kilép 1-gyel."""
+    import faulthandler
+    import threading
     import traceback
+    cel = os.environ.get("AJANDEKGEP_SELFTEST_FILE")
+
+    def ki(szoveg, kod):
+        if cel:  # előbb a fájl: a konzol kódlapja hibát dobhat az ékezetekre
+            with open(cel, "a", encoding="utf-8") as f:
+                f.write(szoveg + "\n")
+        try:
+            print(szoveg, flush=True)
+        except Exception:
+            pass
+        os._exit(kod)  # a beépített böngésző leállására nem várunk
+
+    def beragadt():
+        if cel:
+            with open(cel, "a", encoding="utf-8") as f:
+                faulthandler.dump_traceback(file=f, all_threads=True)
+        ki("AJANDEKGEP-SELFTEST-HIBA\nA próba beragadt.", 2)
+
+    ora = threading.Timer(240, beragadt)
+    ora.daemon = True
+    ora.start()
     try:
         eredmeny, kod = _selftest(), 0
     except Exception:
         eredmeny, kod = "AJANDEKGEP-SELFTEST-HIBA\n" + traceback.format_exc(), 1
-    print(eredmeny, flush=True)
-    cel = os.environ.get("AJANDEKGEP_SELFTEST_FILE")
-    if cel:
-        Path(cel).write_text(eredmeny, encoding="utf-8")
-    if sys.stdout:
-        sys.stdout.flush()
-    os._exit(kod)  # a beépített böngésző leállására nem várunk
+    ki(eredmeny, kod)
 
 
 def main():

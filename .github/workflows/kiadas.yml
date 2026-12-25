@@ -37,12 +37,18 @@ jobs:
       - name: Fordítás (PyInstaller)
         run: python -m PyInstaller --noconfirm Ajandekgep.spec
       - name: Indítási próba (minden ajándék elkészítésével)
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $env:QTWEBENGINE_CHROMIUM_FLAGS = "--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist"
           $env:AJANDEKGEP_SELFTEST_FILE = "$PWD/proba.txt"
-          $p = Start-Process -FilePath dist/Ajandekgep/Ajandekgep.exe -ArgumentList "--selftest" -Wait -PassThru
-          if (Test-Path proba.txt) { Get-Content proba.txt }
+          # -Wait helyett saját időkorlát: a -Wait a gyermekfolyamatokra is várna
+          $p = Start-Process -FilePath dist/Ajandekgep/Ajandekgep.exe -ArgumentList "--selftest" -PassThru
+          $null = $p.Handle
+          $kesz = $p.WaitForExit(300000)
+          if (-not $kesz) { taskkill /F /T /PID $p.Id }
+          if (Test-Path proba.txt) { Get-Content proba.txt -Encoding utf8 }
+          if (-not $kesz) { throw "A próba 5 perc alatt sem fejeződött be" }
           if ($p.ExitCode -ne 0) { throw "A lefordított program nem indult el (kód: $($p.ExitCode))" }
           if (-not (Select-String -Path proba.txt -Pattern "AJANDEKGEP-SELFTEST-OK" -Quiet)) { throw "Az indítási próba nem sikerült" }
           Write-Host "Indítási próba rendben"
@@ -80,6 +86,7 @@ jobs:
       - name: Fordítás (PyInstaller)
         run: .venv/bin/python -m PyInstaller --noconfirm Ajandekgep.spec
       - name: Indítási próba (minden ajándék elkészítésével)
+        timeout-minutes: 8
         run: |
           "dist/Ajándékgép.app/Contents/MacOS/Ajandekgep" --selftest | tee proba.txt
           grep -q AJANDEKGEP-SELFTEST-OK proba.txt
